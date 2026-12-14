@@ -147,7 +147,31 @@ uv run python ../../examples/part02/ch07/ch07_route.py
 - `cost`: `cost_rollup(units, revision)`만 호출합니다.
 - `price_change`: `where_used(part, revision)` 다음에 `change_impact(change_type="price_percent", part, value=percent, units, revision)`를 호출합니다.
 
-AI에게 구현을 요청할 때도 호출 목록과 인자를 명시하세요. 기대 목록과 검사기를 유지하고 함수만 수정합니다. 같은 명령으로 검사한 뒤 [해설](../../../examples/part02/ch07/ch07_route_solution.py)과 비교합니다.
+#### 요청 1 파일 확인
+
+클로드 코드에서 `ontology-ai-labs`를 작업 폴더로 엽니다. 아래 문장을 복사해 왼쪽 대화창에 보냅니다.
+
+```text
+examples/part02/ch07/ch07_route.py 파일을 열어 주세요. 4행 execute와 19행 check의 예상 호출 순서와 입력값을 보여 주세요. 아직 파일을 수정하지 마세요.
+```
+
+[4~7행](../../../examples/part02/ch07/ch07_route.py#L4-L7)에서 작성할 함수를 확인합니다. [19~34행](../../../examples/part02/ch07/ch07_route.py#L19-L34)의 검사 순서는 모터 단가 변경, 전체 원가 순입니다.
+
+#### 요청 2 함수 구현
+
+첫 응답에서 호출 순서와 입력값을 확인한 뒤, 같은 대화창에 아래 문장을 보냅니다.
+
+```text
+examples/part02/ch07/ch07_route.py의 execute 함수만 구현해 주세요. cost는 cost_rollup(units, revision)만 호출하고 price_change는 where_used(part, revision) 다음에 change_impact(change_type="price_percent", part, value=plan["percent"], units, revision)를 호출해 주세요. gateway.call을 쓰고 FakeGateway와 check, 기대값은 그대로 두세요.
+```
+
+변경 내역에서 `execute` 본문만 바뀌었는지 확인합니다. 저장이 끝나면 오른쪽 터미널의 `labs/mfg-bom-agent`에서 같은 명령을 다시 실행합니다.
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_route.py
+```
+
+첫 번째 통과 줄에서 `where_used → change_impact`와 변경률 15, 생산 대수 100, 개정판 `6b2c5a9`를 확인합니다. 둘째 줄은 `cost_rollup` 한 번만 호출합니다. 검사 후 [해설](../../../examples/part02/ch07/ch07_route_solution.py#L5-L12)과 비교합니다.
 
 이 연습의 `FakeGateway`는 호출 순서와 인자만 기록합니다. 품번 식별과 입력 확인이 끝난 계획을 사용하는 작은 연습입니다. 실제 연결은 다음 단계에서 확인합니다.
 
