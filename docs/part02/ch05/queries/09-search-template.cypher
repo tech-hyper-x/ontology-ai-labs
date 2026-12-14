@@ -1,9 +1,9 @@
-// 작성 과제: 아래 JSON에서 한 번에 한 조건만 바꿉니다.
-// A. example=CQ-11 고정, mode를 bm25 / vector / hybrid로 변경
-// B. source를 null / readme / issue로 변경하고 검색 범위를 기록
-// C. k=3 또는 5. 후보 풀 20개와 반환 개수 k를 구분
-// 새 질문 글자만 바꾸면 저장된 벡터와 달라집니다. 기존 example ID를 사용하세요.
-:params {"example": "CQ-11", "q": null, "qvec": null, "mode": "hybrid", "k": 5, "source": null}
+// 1. Neo4j Browser에서 6행의 :params 한 줄만 실행합니다. 항목 이름에는 따옴표를 붙이지 않습니다.
+// 2. 같은 탭에서 16~56행 전체를 실행합니다. 첫 행의 doc_id와 결과 건수를 확인합니다.
+// 3. 6행에서 k: 5를 k: 3으로만 바꿔 실행한 뒤 16~56행을 다시 실행합니다.
+// 두 검색은 각각 최대 20건의 후보를 찾습니다. k는 순위를 합친 뒤 화면에 보여 줄 최대 건수입니다.
+// 질문은 'CQ-11'로 유지합니다. q와 qvec이 null이면 저장된 검색어와 질문 벡터를 사용합니다.
+:params {example: 'CQ-11', q: null, qvec: null, mode: 'hybrid', k: 5, source: null}
 
 // CQ-15 증상 · 키워드 S로 찾은 근거 문서와 연결 부품은? (하이브리드 검색: BM25 + 벡터 → RRF → 그래프)
 // 1) BM25 키워드 검색 (doc_fulltext 전문 색인, Lucene BM25 점수) 상위 20건
@@ -11,8 +11,8 @@
 // 3) RRF 결합: 문서마다 Σ 1 / (60 + 순위). 한쪽에만 나온 문서도 점수를 받는다
 // 4) 상위 k건 문서 → DESCRIBED_IN → 부품(고장 모드 경유 포함) → 최신 판에서 쓰이는 어셈블리
 // 파라미터: q(Lucene 검색어) · qvec(질문 임베딩) · mode(hybrid · bm25 · vector) · k · source · example
-// Neo4j Browser 에서는 질문 임베딩을 만들 수 없으므로, 미리 저장한 예시 질문(SearchExample)의 검색어 · 벡터를 쓴다:
-//   :params {example: "CQ-11", q: null, qvec: null, mode: "hybrid", k: 5, source: null}
+// 추가 비교에서는 한 번에 한 조건만 바꿉니다. 검색 방식은 mode에 'bm25', 'vector', 'hybrid' 중 하나를 넣습니다.
+// 검색 범위는 source에 null(부품표 제외), 'readme', 'issue' 중 하나를 넣고 결과와 함께 기록합니다.
 OPTIONAL MATCH (ex:SearchExample {id: $example})
 WITH coalesce($q, ex.lucene) AS q, coalesce($qvec, ex.embedding) AS v, coalesce($mode, 'hybrid') AS mode
 CALL (q, v, mode) {
