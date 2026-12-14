@@ -1,15 +1,15 @@
-// 1. 아래 :params 명령만 먼저 선택해 실행합니다.
-:params {"example": "CQ-11", "q": null, "qvec": null, "mode": "hybrid", "k": 5, "source": null}
+// 1. Neo4j Browser에서 2행의 :params 한 줄만 먼저 실행합니다. 항목 이름에는 따옴표를 붙이지 않습니다.
+:params {example: 'CQ-11', q: null, qvec: null, mode: 'hybrid', k: 5, source: null}
 
-// 2. 아래 Cypher를 별도로 선택해 실행합니다.
+// 2. 같은 탭에서 13~53행을 한 번에 실행합니다.
 // CQ-15 증상 · 키워드 S로 찾은 근거 문서와 연결 부품은? (하이브리드 검색: BM25 + 벡터 → RRF → 그래프)
 // 1) BM25 키워드 검색 (doc_fulltext 전문 색인, Lucene BM25 점수) 상위 20건
 // 2) 벡터 검색 (doc_vector 색인, 코사인 유사도) 상위 20건
 // 3) RRF 결합: 문서마다 Σ 1 / (60 + 순위). 한쪽에만 나온 문서도 점수를 받는다
 // 4) 상위 k건 문서 → DESCRIBED_IN → 부품(고장 모드 경유 포함) → 최신 판에서 쓰이는 어셈블리
 // 파라미터: q(Lucene 검색어) · qvec(질문 임베딩) · mode(hybrid · bm25 · vector) · k · source · example
-// Neo4j Browser 에서는 질문 임베딩을 만들 수 없으므로, 미리 저장한 예시 질문(SearchExample)의 검색어 · 벡터를 쓴다:
-//   :params {example: "CQ-11", q: null, qvec: null, mode: "hybrid", k: 5, source: null}
+// q와 qvec을 null로 두면 예제 질문 CQ-11에 저장된 검색어와 벡터를 사용합니다.
+// 한 방식만 비교할 때는 2행에서 mode만 'bm25' 또는 'vector'로 바꿔 실행한 뒤 13~53행을 다시 실행합니다.
 OPTIONAL MATCH (ex:SearchExample {id: $example})
 WITH coalesce($q, ex.lucene) AS q, coalesce($qvec, ex.embedding) AS v, coalesce($mode, 'hybrid') AS mode
 CALL (q, v, mode) {
