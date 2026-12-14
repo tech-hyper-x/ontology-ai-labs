@@ -89,7 +89,27 @@ macOS/Linux/WSL/PowerShell에서 같은 인자를 사용합니다. `~`는 본인
 
 유형 선언·필수 입력·스킬 대응·부품 식별 등록은 복사본에 준비돼 있습니다. 생산 대수가 없으면 되묻도록 유지합니다. 새 유형의 배포 구현 전체는 [plan.py](../../../labs/mfg-bom-agent/src/mfg_bom_agent/workflows/plan.py), [skills.py](../../../labs/mfg-bom-agent/src/mfg_bom_agent/workflows/skills.py), [bom_agent.py](../../../labs/mfg-bom-agent/src/mfg_bom_agent/workflows/bom_agent.py)에서 대조합니다.
 
-AI 요청 예: “실습 복사본의 두 TODO만 수정해 주세요. 총소요량과 구매 팩을 구분하고 생산 대수·판을 도구에 그대로 전달합니다. 같은 부품의 모든 투입 내역을 합치고, 내역이 없을 때 0개로 답하지 않습니다. Golden Set과 채점기·다른 질문 경로는 바꾸지 마세요.”
+### 요청 1 파일 확인
+
+오른쪽 터미널은 원래 저장소의 `labs/mfg-bom-agent`에 둡니다. 클로드 코드에서 `prepare`가 출력한 **개인 작업 폴더**를 엽니다. 기본 경로는 `~/ontology-ch08-work`입니다. 폴더 이름을 바꿨다면 출력에 나온 경로를 사용합니다.
+
+왼쪽 대화창에 아래 요청을 보냅니다.
+
+```text
+현재 작업 폴더의 src/mfg_bom_agent/workflows/plan.py와 src/mfg_bom_agent/workflows/skills.py를 열어 주세요. 먼저 두 파일에 총소요량 실습용 TODO가 하나씩 있는지 확인해 주세요. 없으면 작업을 멈춰 주세요. G01 질문 “로버 50대를 만들 때 서보 2000-0025-0002 은(는) 낱개로 몇 개 필요한가?”을 따라가며 rule_plan에서 질문 유형과 생산 대수가 어떻게 바뀌는지, run_skill에서 어떤 호출이 빠졌는지 줄 번호와 함께 설명해 주세요. 아직 파일을 수정하거나 실행하지 마세요.
+```
+
+[작업본 생성 코드](../../../examples/part02/ch08/ch08_quantity_exercise.py#L41-L65)를 보면 두 곳이 바뀝니다. 복사본의 `plan.py`에서는 `part_info`와 `units=None`을, `skills.py`에서는 `required_quantity` 아래의 `NotImplementedError`를 확인합니다. 두 TODO가 보이지 않으면 수정하기 전에 작업 폴더를 다시 확인합니다.
+
+### 요청 2 경로 수정
+
+같은 대화창에서 아래 요청을 보냅니다. 두 파일의 변경 내역을 확인한 뒤 193장에서 다시 검사합니다.
+
+```text
+방금 확인한 실습 복사본에서 plan.py와 skills.py의 총소요량 TODO 두 곳만 수정하고 저장해 주세요. rule_plan은 총소요량 질문을 required_quantity로 분류하고 부품과 생산 대수를 유지해 주세요. 대수가 없으면 기존처럼 되묻게 해 주세요. run_skill에서는 같은 품번과 개정판으로 where_used를 먼저 호출한 다음 bom_explode에 생산 대수와 scope="all"을 전달해 주세요. 모든 투입 행의 required_each를 합산해 CalcResult에 값, 단위 ea, 입력값, 개정판과 산식을 남겨 주세요. 투입 내역이 없으면 0개로 단정하지 마세요. 다른 질문의 분기, 원본 저장소, Golden Set과 채점기는 그대로 두세요. 변경한 부분만 보여 주세요. 검사는 제가 실행하겠습니다.
+```
+
+오른쪽 터미널로 돌아와 원래 저장소의 `labs/mfg-bom-agent`에서 아래 ‘수정 후 새 실행과 관련 문항 회귀’의 `check` 명령을 실행합니다. `--workspace`에는 수정 전에 검사한 폴더를 그대로 지정합니다. `prepare`는 다시 실행하지 않습니다.
 
 강의 시간은 강사의 수정·확인 시연 기준입니다. 수강생의 코드 작성은 일시정지 후 완료합니다. [해결 코드의 회귀 테스트](../../../labs/mfg-bom-agent/tests/test_quantity_route.py)는 대수 누락 되묻기, 다중 라인 합산, 내역 없음, 구매·단종·단가 변경·사용처 경로 유지를 확인합니다.
 
