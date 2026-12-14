@@ -19,9 +19,35 @@ Ch5에서 찾은 서보 `2000-0025-0002`·rocker bogie 사용처와 문서 출�
 cd ontology-ai-labs/labs/mfg-bom-agent
 ```
 
-14강 계산·CSV 검산은 DB·API 키 없이 가능합니다. 15강 업무 도구는 Neo4j가 필요하지만 LLM·임베딩 API는 호출하지 않습니다. HTTP 기본 주소는 `http://localhost:8000/mcp`이며 `.env`의 `MCP_URL` 설정을 사용합니다.
+14강의 서보 조회에는 Ch4에서 적재한 Neo4j가 필요합니다. 이어지는 CSV 검산과 구매 함수 검사는 DB와 API 키 없이도 실행할 수 있습니다. 15강 업무 도구는 Neo4j가 필요하지만 LLM·임베딩 API는 호출하지 않습니다. HTTP 기본 주소는 `http://localhost:8000/mcp`이며 `.env`의 `MCP_URL` 설정을 사용합니다.
 
-## 14강 · 계산 계약 → 작성 → 검산
+## 14강 · 서보를 찾고 수량과 금액 계산하기
+
+137–139장에서 Ch5의 서보 진단 문서와 연결된 부품을 확인합니다. 이번에는 이 서보를 쓰는 로버 50대를 생산한다고 가정합니다. 계산 규칙은 [calc.py](../../../labs/mfg-bom-agent/src/mfg_bom_agent/tools/calc.py)에 있고, [업무 도구](../../../labs/mfg-bom-agent/src/mfg_bom_agent/tools/bom_tools.py)가 이 함수를 사용합니다. 다음 시간에는 [MCP 서버](../../../labs/mfg-bom-agent/src/mfg_bom_agent/mcp_server.py)를 통해 같은 도구를 호출합니다.
+
+### 140장 · 서보 수량의 근거 확인
+
+[서보 조회 실행 파일](queries/01-servo-usage.cypher)에는 판 선택과 투입 내역 조회가 모두 들어 있습니다. [Neo4j Browser](http://localhost:7474/browser/)에서 제조 실습 DB에 연결합니다. 다음 한 줄을 먼저 실행합니다.
+
+```cypher
+:params {revision: '6b2c5a9', part: '2000-0025-0002'}
+```
+
+이어서 아래 조회문을 처음부터 끝까지 한 번에 실행합니다. [판 선택](../../../labs/mfg-bom-agent/queries/_revision.cypher)과 [투입 내역 조회](../../../labs/mfg-bom-agent/queries/cq_02_usage_per_product.cypher)를 합친 문장입니다.
+
+```cypher
+MATCH (v:Revision)
+WHERE ($revision IS NULL AND v.is_latest) OR v.revision_id = $revision
+WITH v
+MATCH (part:Part) WHERE part.part_id = $part OR part.sku = $part
+MATCH (a:Assembly)-[:HAS_BOM_LINE]->(l:BOMLine {revision_id: v.revision_id})-[:REFERS_TO]->(part)
+RETURN v.revision_id AS revision, part.sku AS sku, a.name AS assembly, l.raw_qty_text AS raw_qty,
+       l.pack_size AS pack_size, l.qty_each_text AS qty_each, l.multiplier AS multiplier, l.unit AS unit,
+       l.source_ref AS source_ref
+ORDER BY assembly
+```
+
+결과의 `rocker bogie` 행에서 원천 수량 2, 팩 크기 1, 조립 배수 2를 확인합니다. 한 대에 4개이므로 50대에는 200개가 들어갑니다. `source_ref`의 `#row10`은 원본 부품표의 행을 가리킵니다.
 
 1. [calc.py](../../../labs/mfg-bom-agent/src/mfg_bom_agent/tools/calc.py)의 수량·팩·금액 계산을 읽습니다. 그래프는 수량과 가격의 재료를 반환하고 Python 함수가 계산합니다.
 2. 총소요량은 원천수량×팩크기×배수×생산대수입니다. 같은 부품의 모든 라인 소요량을 합한 뒤 구매 팩 수를 올립니다.
@@ -108,8 +134,9 @@ Ch7에는 ① 계산기록표 ② 작성한구매함수 ③ 정상·오류호출
 
 ## 장표 번호별 실습
 
-- [127장 · 팩 단위와 조립 배수의 적용 기준](slide-123.md)
-- [130장 · 구매 계산 함수의 작성과 검증](slide-126.md)
-- [131장 · 금액 합산 후 반올림](slide-127.md)
-- [138장 · MCP 도구 목록과 입력 스키마 확인](slide-134.md)
-- [140장 · 생산 대수 변경에 따른 계산 결과 비교](slide-136.md)
+- [140장 · 서보 투입 내역 조회](queries/01-servo-usage.cypher)
+- [142장 · 팩 단위와 조립 배수의 적용 기준](slide-123.md)
+- [145장 · 구매 계산 함수의 작성과 검증](slide-126.md)
+- [146장 · 금액 합산 후 반올림](slide-127.md)
+- [154장 · MCP 도구 목록과 입력 스키마 확인](slide-134.md)
+- [156장 · 생산 대수 변경에 따른 계산 결과 비교](slide-136.md)
