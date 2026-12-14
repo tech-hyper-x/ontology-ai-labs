@@ -4,6 +4,8 @@ Ch6에서 직접 호출한 계산 도구를 질문별 실행으로 연결합니�
 
 모든 명령은 `ontology-ai-labs/labs/mfg-bom-agent`에서 실행합니다. [환경 안내](../../setup/README.md)와 [Ch6](../ch06/README.md)를 먼저 확인하세요. Ch7에서는 DB를 재적재하거나 색인을 다시 만들지 않습니다.
 
+각 예제의 **전체 결과 보기**와 **요약 결과 보기** 중 하나를 골라 실행합니다. 두 명령은 같은 요청을 각각 새로 실행합니다. 요약은 macOS·Linux·WSL 터미널에서 출력 중 필요한 줄만 골라 보여 줍니다. 결과가 비거나 예상과 다르면 전체 출력에서 오류와 입력값을 확인합니다. API를 사용하는 예제는 실행할 때마다 비용이 발생할 수 있습니다.
+
 ## 실습 작성표와 완성 예시
 
 빈 양식을 복사해 작성하고, 같은 조건에서 나온 결과를 완성 예시와 대조합니다.
@@ -19,26 +21,84 @@ Ch6에서 직접 호출한 계산 도구를 질문별 실행으로 연결합니�
 
 Ch6에서 직접 호출한 도구를 이번에는 질문 한 문장으로 실행합니다. [실행 예제](../../../examples/part02/ch07/ch07_run.py)가 기본으로 쓰는 판은 `6b2c5a9`입니다. Neo4j와 실습 데이터가 준비된 상태에서 시작합니다. 로컬 기본값 `inprocess`는 프로세스 안에서 MCP 서버에 연결하고, `http` 설정은 실행 중인 별도 MCP 서버를 사용합니다.
 
+#### 서보 50대분 실행 명령
+
+요약에서 화살표 세 줄을 먼저 보고 `status`가 `completed`인지와 서보 수량 `200 ea`를 확인합니다.
+
+**전체 결과 보기**
+
 ```bash
 uv run python ../../examples/part02/ch07/ch07_run.py --question "로버 50대를 만들려면 서보가 몇 개 필요합니까?"
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_run.py --question "로버 50대를 만들려면 서보가 몇 개 필요합니까?" | sed -En '/"type": "tool_started"/s/^.*"tool": "([^"]+)".*/→ \1/p; /^몇 대|^  "(run_id|status|intent|trace)"|^      "(label|value|unit)"|^    "url":/p'
 ```
 
 `tool_started`를 순서대로 읽으면 `find_part → where_used → bom_explode`가 나옵니다. 최종 응답의 `calculations`에서 ‘필요 서보 수량 (50대)’의 값 `200`과 단위 `ea`를 확인합니다. 이어지는 모터 단가 질문에서는 마지막 호출이 `change_impact`로 달라집니다.
 
 ### 1. 질문을 계산 조건으로 바꾸기
 
+#### 164장 모터 질문 해석
+
+**전체 결과 보기**
+
 ```bash
 uv run python ../../examples/part02/ch07/ch07_plan.py
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_plan.py | sed -En '/^  "mode"|^    "(intent|units|percent|change_ref)"/p; /^    "part_terms": \[$/,/^    \]/p'
+```
+
+#### 생산 대수가 없는 서보 질문
+
+**전체 결과 보기**
+
+```bash
 uv run python ../../examples/part02/ch07/ch07_plan.py --question "서보 2000-0025-0002 단종 시 대체 후보는?"
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_plan.py --question "서보 2000-0025-0002 단종 시 대체 후보는?" | sed -En '/^  "mode"|^    "(intent|units|percent|change_ref)"/p; /^    "part_terms": \[$/,/^    \]/p'
+```
+
+#### 170장 날짜만 있는 질문
+
+**전체 결과 보기**
+
+```bash
 uv run python ../../examples/part02/ch07/ch07_plan.py --question "2024-06 원가 차이는?"
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_plan.py --question "2024-06 원가 차이는?" | sed -En '/^  "mode"|^    "(intent|units|percent|change_ref)"/p; /^    "part_terms": \[$/,/^    \]/p'
 ```
 
 기본 해석기는 `rule_plan`입니다. 모터 질문에서 `price_change`, 품번 `5203-2402-0027`, 100대, 변경률 15를 추출하는지 확인합니다. 서보 질문의 `units`는 `null`입니다. 날짜만 있는 마지막 질문은 현재 규칙에서 `cost`로 분류됩니다.
 
 실제 모델의 계획은 다음 선택 명령으로 확인합니다. 본인의 API 설정과 사용료가 필요하며, 규칙 해석 결과와 다를 수 있습니다.
 
+#### 선택 실습 모델로 질문 해석
+
+**전체 결과 보기**
+
 ```bash
 uv run python ../../examples/part02/ch07/ch07_plan.py --llm
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_plan.py --llm | sed -En '/^  "mode"|^    "(intent|units|percent|change_ref)"/p; /^    "part_terms": \[$/,/^    \]/p'
 ```
 
 유형과 조건은 `QuestionPlan`, 일반 조회 판은 `RunContext.revision`에 있습니다. 계획의 `change_ref`는 ECN·판 변경 비교를 위한 참조입니다.
@@ -58,11 +118,23 @@ LLM은 유형과 조건을 구조화하고, Python 분기는 도구 순서를 �
 
 ### 3. 생산 대수를 되묻고 같은 실행에서 이어가기
 
+#### 167장 서보 단종과 생산 대수 보완
+
+`--answer 50`이 되묻기에 자동으로 응답합니다. 직접 입력하려면 **전체 결과 보기**에서 `--answer 50`을 빼고 실행합니다. 문서 검색에 임베딩 API를 사용할 수 있습니다.
+
+**전체 결과 보기**
+
 ```bash
 uv run python ../../examples/part02/ch07/ch07_run.py --question "서보 2000-0025-0002 단종 시 대체 후보는?" --answer 50
 ```
 
-첫 질문에는 생산 대수가 없습니다. 터미널에서 `input_requested`와 ‘몇 대 기준으로 계산할까요?’를 확인합니다. `needs_input`은 [실행 코드 24~29행](../../../examples/part02/ch07/ch07_run.py#L24-L29)이 처리하는 중간 상태입니다. `--answer 50`은 이때 보낼 답입니다. 직접 답하려면 이 옵션을 빼고 실행합니다. 같은 프로세스와 실행 번호에서 재개한 뒤 `completed`와 서보 200개를 확인합니다. 문서 검색이 임베딩 API를 사용할 수 있습니다.
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_run.py --question "서보 2000-0025-0002 단종 시 대체 후보는?" --answer 50 | sed -En '/"type": "tool_started"/s/^.*"tool": "([^"]+)".*/→ \1/p; /^몇 대|^  "(run_id|status|intent|trace)"/p; /"label": "필요 서보 수량/,/^      "unit":/p'
+```
+
+첫 질문에는 생산 대수가 없습니다. 터미널에서 `input_requested`와 ‘몇 대 기준으로 계산할까요?’를 확인합니다. `needs_input`은 [실행 코드 24~29행](../../../examples/part02/ch07/ch07_run.py#L24-L29)이 처리하는 중간 상태입니다. `--answer 50`은 이때 보낼 답입니다. 같은 프로세스와 실행 번호에서 재개한 뒤 `completed`와 서보 200개를 확인합니다.
 
 ### 4. 호출 분기 두 개 작성하기
 
@@ -81,8 +153,20 @@ AI에게 구현을 요청할 때도 호출 목록과 인자를 명시하세요. 
 
 ### 5. 모터 단가 변경을 실제 도구로 계산하기
 
+#### 169장 모터 부품비 계산
+
+요약에서 `change_impact` 바로 아래의 입력값과 최종 계산 금액을 대조합니다.
+
+**전체 결과 보기**
+
 ```bash
 uv run python ../../examples/part02/ch07/ch07_run.py
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_run.py | sed -En '/"type": "tool_started".*"tool": "change_impact"/ { s/^.*"inputs": (\{.*\})\}$/\1/; h; s/.*/→ change_impact/p; g; p; d; }; /"type": "tool_started"/s/^.*"tool": "([^"]+)".*/→ \1/p; /^몇 대|^  "(run_id|status|intent|trace)"/p; /"label": "추가 모터 부품비/,/^      "unit":/p'
 ```
 
 [호출 분기 연습](../../../examples/part02/ch07/ch07_route.py)에서는 확정된 품번으로 시작했습니다. 실제 실행에서는 `find_part`로 품번을 먼저 확인합니다. `where_used` 다음 `change_impact` 입력에서 `value="15"`, `units=100`, `revision="6b2c5a9"`를 확인합니다. 추가 모터 부품비의 기대값은 **3,869.10 USD**입니다. 기록표 H2에 실제 호출 순서, I2에 누락 항목, J2에 실행 방식과 결과를 적습니다.
@@ -97,8 +181,20 @@ Ch3에서 연결한 Langfuse를 실제 실행 기록과 연결합니다. 위 기
 
 본인의 모델 API와 [Langfuse 프로젝트 설정](../../setup/README.md)이 준비되면 같은 모터 질문을 실제 모델 모드로 실행합니다. API 사용료가 발생합니다.
 
+#### 169장 실제 모델 추적
+
+같은 실행을 찾으려면 `run_id`와 `trace.url`을 함께 확인합니다. 추적 주소가 없으면 Langfuse 설정과 실행 상태를 확인합니다.
+
+**전체 결과 보기**
+
 ```bash
 uv run python ../../examples/part02/ch07/ch07_run.py --demo-mode none
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_run.py --demo-mode none | sed -En '/"type": "tool_started"/s/^.*"tool": "([^"]+)".*/→ \1/p; /^몇 대|^  "(run_id|status|intent|trace)"|^      "(label|value|unit)"|^    "url":/p'
 ```
 
 1. 최종 응답의 `run_id`와 `trace.url`을 확인하고 URL을 새 창에서 엽니다. 앱에서는 **Langfuse 트레이스 열기 ↗**를 사용할 수 있습니다.
@@ -113,13 +209,23 @@ uv run python ../../examples/part02/ch07/ch07_run.py --demo-mode none
 
 ## 17강 · 답변에 오류를 넣어 검사하기
 
+#### 177장 기본 답변 검사
+
+요약에서는 사례별 예상 판정과 실제 판정을 비교합니다. 원인을 찾으려면 전체 출력의 `issues`와 `checks`를 읽습니다.
+
+**전체 결과 보기**
+
 ```bash
 uv run python ../../examples/part02/ch07/ch07_verify.py
-uv run python scripts/exercise.py ch7_2_answer
-uv run pytest -q tests/test_verify.py tests/test_agent.py -k 'not workflow'
 ```
 
-첫 예제는 실제 [verify 함수](../../../labs/mfg-bom-agent/src/mfg_bom_agent/workflows/answer.py)를 작은 입력으로 검사합니다. DB·LLM 없이 실행하며 원천 데이터와 그래프를 수정하지 않습니다. 정답 1건과 오류 6건의 `expected`·`actual`·`checks`·`issues`를 읽습니다.
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_verify.py | sed -En 's/^\{"case": "([^"]+)", "expected": "([^"]+)", "actual": "([^"]+)".*/\1  expected=\2  actual=\3/p; /^모든 사례/p'
+```
+
+이 예제는 실제 [verify 함수](../../../labs/mfg-bom-agent/src/mfg_bom_agent/workflows/answer.py)를 작은 입력으로 검사합니다. DB·LLM 없이 실행하며 원천 데이터와 그래프를 수정하지 않습니다. 정답 1건과 오류 6건의 `expected`·`actual`·`checks`·`issues`를 읽습니다.
 
 |오류|입력한 답변|
 |---|---|
@@ -132,14 +238,43 @@ uv run pytest -q tests/test_verify.py tests/test_agent.py -k 'not workflow'
 
 `-13.98`은 별도의 검사용 가상 값이며 Ch6 모터 인상액과 무관합니다. 서보 경로의 검사 입력은 조립품당 2개·팩 크기 1·배수 2로, 제품당 4개입니다.
 
-[사례 파일](worksheets/answer-cases.json)을 복사해 새 문장 하나를 추가하세요. 예상 판정과 이유를 [검사 기록표](worksheets/verification-record.csv)에 먼저 적고 실행합니다.
+#### 177장 개인 사례 복사
+
+[사례 파일](worksheets/answer-cases.json)을 복사한 뒤 [검사 기록표](worksheets/verification-record.csv)에 예상 판정과 이유를 적습니다. 기존 사본은 덮어쓰지 않습니다.
 
 ```bash
-cp ../../docs/part02/ch07/worksheets/answer-cases.json /tmp/ch07-my-cases.json
-uv run python ../../examples/part02/ch07/ch07_verify.py --cases /tmp/ch07-my-cases.json
+cp -n ../../docs/part02/ch07/worksheets/answer-cases.json ./answer-cases-practice.json
+```
+
+사본의 배열에 `correct` 객체를 복제합니다. `label`과 `value`는 유지하고 `id`는 `practice_wrong_unit`, `headline`은 “로봇 차량 50대에 서보 200팩이 필요합니다.”, `unit`은 `pack`, `expected`는 `failed`로 바꿔 저장합니다. 실제 소요량의 단위는 낱개입니다.
+
+#### 177장 개인 사례 재검사
+
+새 사례의 `actual`이 `failed`인지 확인하고 전체 출력의 `issues`에서 단위 오류를 찾습니다.
+
+**전체 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_verify.py --cases ./answer-cases-practice.json
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch07/ch07_verify.py --cases ./answer-cases-practice.json | sed -En 's/^\{"case": "([^"]+)", "expected": "([^"]+)", "actual": "([^"]+)".*/\1  expected=\2  actual=\3/p; /^모든 사례/p'
 ```
 
 WSL/Linux/macOS 터미널 기준입니다. 기존 기대값과 런타임 검사기는 유지합니다. 잘못된 답변을 `failed`로 탐지하면 과제 검사는 통과한 것입니다. 추가한 문장에서 예상과 다르면 어떤 표현을 검사하지 못했는지 기록하세요.
+
+### 추가 검사
+
+```bash
+uv run python scripts/exercise.py ch7_2_answer
+```
+
+```bash
+uv run pytest -q tests/test_verify.py tests/test_agent.py -k 'not workflow'
+```
 
 ## 재작성·보류와 검사 범위
 

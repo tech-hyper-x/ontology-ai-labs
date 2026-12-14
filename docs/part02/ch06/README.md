@@ -13,6 +13,8 @@ Ch5에서 찾은 서보 `2000-0025-0002`·rocker bogie 사용처와 문서 출�
 
 ## 시작 위치와 준비
 
+각 예제의 **전체 결과 보기**와 **요약 결과 보기** 중 하나를 골라 실행합니다. 두 명령은 같은 요청을 각각 새로 실행합니다. 요약은 macOS·Linux·WSL 터미널에서 출력 중 필요한 줄만 골라 보여 줍니다. 결과가 비거나 예상과 다르면 전체 출력에서 오류와 입력값을 확인합니다.
+
 모든 Python 명령은 저장소의 `labs/mfg-bom-agent`에서 실행합니다. [설치](../../setup/README.md)와 Ch4 그래프 적재를 마친 상태를 전제로 합니다. Ch6에서는 DB를 재적재하거나 색인을 다시 만들지 않습니다.
 
 ```bash
@@ -54,8 +56,25 @@ ORDER BY assembly
 3. 소요 원가는 소요 낱개÷팩크기×팩당 단가입니다. 구매 팩 수는 max(올림(소요 낱개÷팩크기), MOQ)입니다. MOQ는 최소 팩 수이며 MOQ의 정수배로 구매하는 규칙이 아닙니다.
 4. 금액은 Decimal로 중간 정밀도를 유지하고 각 출력 합계에서 HALF_UP 센트 반올림합니다. 반올림된 라인 표시값을 다시 합계 입력으로 쓰지 않습니다.
 
+#### 142장 CSV 검산
+
+실습 파일에서 스페이서 수량, 서보 50대분, 모터 인상액과 휠 변경 전후의 원가 차이를 확인합니다.
+
+**전체 결과 보기**
+
 ```bash
 uv run python ../../examples/part02/ch06/ch06_calculate.py
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_calculate.py | grep -E '^  "(revision|spacer_each_per_product|servo_50_required_each|servo_50_requirement_cost|motor_15pct_1unit|motor_15pct_100units|wheel_cost_diff)"'
+```
+
+### 구매 계산 함수 검사
+
+```bash
 uv run pytest -q tests/test_calc.py
 uv run python ../../examples/part02/ch06/ch06_purchase.py --check
 ```
@@ -82,40 +101,223 @@ uv run python ../../examples/part02/ch06/ch06_purchase.py --check
 uv run python -m mfg_bom_agent.mcp_server
 ```
 
-다른 터미널도 `labs/mfg-bom-agent`에서 실행합니다.
+터미널 1은 서버를 실행한 채 두고 **터미널 2**에서 `labs/mfg-bom-agent`로 이동합니다. 기본 연결 방식은 HTTP입니다. `--transport inprocess`를 붙이면 같은 프로세스에서 실행되므로 별도 서버의 연결 상태는 확인할 수 없습니다.
+
+#### 154장 도구 목록과 연결 확인
+
+전체 출력에서는 각 도구의 `inputSchema`를 볼 수 있습니다. 요약에서는 도구 이름 11개와 `ping`의 `status`가 `ok`인지 확인합니다. Neo4j 연결은 다음 사용처 조회로 확인합니다.
+
+**전체 결과 보기**
 
 ```bash
 uv run python ../../examples/part02/ch06/ch06_mcp.py list
-uv run python ../../examples/part02/ch06/ch06_mcp.py usage --revision 6b2c5a9
-uv run python ../../examples/part02/ch06/ch06_mcp.py explode --revision 6b2c5a9
-uv run python ../../examples/part02/ch06/ch06_mcp.py servo --revision 6b2c5a9
-uv run python ../../examples/part02/ch06/ch06_mcp.py purchase --revision 6b2c5a9
-uv run python ../../examples/part02/ch06/ch06_mcp.py motor --revision 6b2c5a9
-uv run python ../../examples/part02/ch06/ch06_mcp.py wheel
 ```
 
-`list`는 상태2개+업무9개=11개 도구의 설명·입력 스키마를 출력하고 ping을 호출합니다. ping 성공은 Neo4j 연결 성공의 증거가 아닙니다. usage 등 실제 업무 호출도 확인합니다. `--transport inprocess`는 서버 객체에 메모리로 연결하며 HTTP 검증과 구분합니다.
-
-### 직접 요청 작성
-
-[tool-request.json](worksheets/tool-request.json)을 열어 `units`만100→1로 바꾸고 실행합니다.
+**요약 결과 보기**
 
 ```bash
-uv run python ../../examples/part02/ch06/ch06_mcp.py custom --input ../../docs/part02/ch06/worksheets/tool-request.json
+uv run python ../../examples/part02/ch06/ch06_mcp.py list | grep -E '^    "(name|status)"|^  "protocol_error"'
 ```
 
-100대$3,869.10 /1대$38.69를 비교합니다. 입력·출력·판을 [도구 계약표](worksheets/tool-contract.csv)에 기록하고, 값을 되돌립니다. 바이브코딩 요청 예: "기존 클라이언트와 계약을 유지하고 이 요청의 생산 대수만 1로 바꿔 주세요. 금액을 직접 계산하거나 기대값을 수정하지 말고 호출 인자와 도구 반환값을 보여 주세요."
+#### 155장 서보 사용처
 
-### 정상 0건·업무 오류·전송 오류 구분
+`where_used` 결과에서 `rocker bogie`의 수량 2와 배수 2를 곱하면 한 대에 4개입니다. `source_ref` 끝의 `#row10`으로 원본 행을 찾습니다.
+
+**전체 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py usage --revision 6b2c5a9
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py usage --revision 6b2c5a9 | grep -E '^  "(tool|protocol_error)"|^    "(part|units|revision|error)"|^        "(assembly|qty_each|multiplier|each_per_product|source_ref)"'
+```
+
+#### 155장 서보 소요량
+
+`bom_explode`에서 한 대당 수량 `each_per_product`는 4개, 50대분 `required_each`는 200개입니다.
+
+**전체 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py explode --revision 6b2c5a9
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py explode --revision 6b2c5a9 | grep -E '^  "(tool|protocol_error)"|^    "(part|units|revision|error)"|^        "(sku|each_per_product|required_each)"'
+```
+
+#### 155장 서보 단종 가정
+
+`change_impact`에서 기존 서보 200개의 소요 금액은 6,398.00달러입니다. 대체품 견적이 없어 추가 비용 `cost_diff`는 `null`입니다.
+
+**전체 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py servo --revision 6b2c5a9
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py servo --revision 6b2c5a9 | sed -n '/^  "protocol_error"/,$p' | grep -E '^  "protocol_error"|^    "(revision|error|hint|sku|units|required_each|requirement_cost|cost_diff|extra_cost)"'
+```
+
+### 156장 모터 요청 복사
+
+[요청 원본](worksheets/tool-request.json)을 보존하고 같은 폴더에 실습용 사본을 만듭니다. `cp -n`은 기존 사본을 덮어쓰지 않습니다. 이전 실습에서 1대로 바꿨다면 사본의 `units`를 100으로 되돌리고 저장합니다.
+
+```bash
+cp -n ../../docs/part02/ch06/worksheets/tool-request.json ../../docs/part02/ch06/worksheets/tool-request-practice.json
+```
+
+```bash
+grep '"units"' ../../docs/part02/ch06/worksheets/tool-request-practice.json
+```
+
+#### 156장 모터 100대와 1대 비교
+
+1. 사본에서 `"units": 100`을 확인한 뒤 아래 명령 중 하나를 실행합니다. `cost_diff`는 `3869.10`입니다.
+2. 사본의 `units`만 `1`로 바꿔 저장하고 **같은 명령**을 다시 실행합니다. `cost_diff`는 `38.69`입니다. 100대분은 합계에서 반올림하므로 1대분 표시 금액에 100을 곱한 값과 다릅니다.
+3. 변경 전후 금액과 개정판을 [도구 계약표](worksheets/tool-contract.csv)에 기록합니다.
+
+**전체 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py custom --input ../../docs/part02/ch06/worksheets/tool-request-practice.json
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py custom --input ../../docs/part02/ch06/worksheets/tool-request-practice.json | sed -n '/^  "protocol_error"/,$p' | grep -E '^    "(revision|error|units|cost_before|cost_after|cost_diff)"'
+```
+
+클로드 코드에 변경을 맡길 때는 다음과 같이 요청합니다.
+
+> `tool-request-practice.json` 사본의 생산 대수만 100에서 1로 바꿔 주세요. 원본 요청 파일, 계산 코드와 기대값은 그대로 두고 변경한 부분을 보여 주세요.
+
+### 157장 빈 결과와 오류 구분
+
+`protocol_error`가 `false`여도 `error`에 업무 오류가 있을 수 있습니다. 연결에 실패하면 터미널의 서버·네트워크 오류를 먼저 확인합니다.
+
+#### 157장 미등록 품번
+
+`9999-9999-9999`를 찾지 못한 이유와 `hint`를 읽습니다.
+
+**전체 결과 보기**
 
 ```bash
 uv run python ../../examples/part02/ch06/ch06_mcp.py missing
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py missing | grep -E '^  "protocol_error"|^    "(error|hint|sku|lines)"'
+```
+
+#### 157장 개정판에 없는 구형 모터
+
+구형 모터는 등록돼 있지만 이 판에서는 쓰이지 않습니다. `error`는 `null`이고 `lines`는 비어 있습니다. `warnings`에서 이유를 확인합니다.
+
+**전체 결과 보기**
+
+```bash
 uv run python ../../examples/part02/ch06/ch06_mcp.py absent --revision 6b2c5a9
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py absent --revision 6b2c5a9 | sed -En '/^  "protocol_error"/p; /^    "warnings": \[$/,/^    \]/p; /^    "(error|sku|lines)"/p'
+```
+
+#### 157장 생산 대수 오류
+
+생산 대수 0을 거절한 이유를 `error`에서 확인합니다.
+
+**전체 결과 보기**
+
+```bash
 uv run python ../../examples/part02/ch06/ch06_mcp.py invalid-units
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py invalid-units | grep -E '^  "protocol_error"|^    "(error|hint)"'
+```
+
+#### 157장 가격 인상률 누락
+
+`value`가 빠진 요청에서 필요한 입력을 확인합니다.
+
+**전체 결과 보기**
+
+```bash
 uv run python ../../examples/part02/ch06/ch06_mcp.py missing-value
 ```
 
-없는 품번은 error/hint, 존재하나 최신 판에 없는 구형 모터는 빈lines와warnings, 대수0은입력오류, 변경률누락은value필요 오류입니다. `protocol_error=false`여도 structured_content.error를 읽어야 합니다. 연결 자체가 실패하면 네트워크·서버 예외가 발생하며 업무 0건과 구분합니다. 모든 잘못된 입력이 구조화 오류로 처리되는 구현은 아닙니다.
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py missing-value | grep -E '^  "protocol_error"|^    "(error|hint)"'
+```
+
+### 추가 실습
+
+#### 스페이서 구매
+
+7개가 필요하면 4개입 2팩을 구매합니다. 구매액은 6.98달러이고 1개가 남습니다.
+
+**전체 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py purchase --revision 6b2c5a9
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py purchase --revision 6b2c5a9 | sed -n '/^  "protocol_error"/,$p' | grep -E '^  "protocol_error"|^    "(revision|error|hint|required_each|pack_size|packs_to_buy|purchase_amount|leftover_each)"'
+```
+
+#### 모터 단가 변경 기본 요청
+
+실습용 사본 없이 모터 가격을 15% 올린 100대분을 계산합니다.
+
+**전체 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py motor --revision 6b2c5a9
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py motor --revision 6b2c5a9 | sed -n '/^  "protocol_error"/,$p' | grep -E '^  "protocol_error"|^    "(revision|error|hint|units|cost_before|cost_after|cost_diff)"'
+```
+
+#### 휠 변경 전후 원가
+
+두 판의 기계 부품 전체 소요 원가 차이는 45.09달러입니다.
+
+**전체 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py wheel
+```
+
+**요약 결과 보기**
+
+```bash
+uv run python ../../examples/part02/ch06/ch06_mcp.py wheel | sed -n '/^  "protocol_error"/,$p' | grep -E '^  "protocol_error"|^    "(revision|error|hint|ecn|revision_from|cost_before|cost_after|cost_diff)"'
+```
 
 ## 결과 해석과 Ch7 인계
 
