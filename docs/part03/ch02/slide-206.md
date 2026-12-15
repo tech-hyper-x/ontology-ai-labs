@@ -1,31 +1,19 @@
-# 233장 · HER1 누락의 실패 재현
+# 233장 · HER1이 누락된 시작본 검사
 
-Part 3 / Ch2 · [전체 실습 목차](../../hands-on/README.md)
+[실습 안내](README.md) · [다음 단계](slide-207.md)
 
-## 시작 전 확인
+제공 프로젝트 `labs/bio-target-agent`를 VS Code로 엽니다. ⌘P에서 `data/exercises/alias_her1/start.yaml`을 찾습니다. aliases에는 EGFR이 있지만 HER1은 없습니다. projects에는 012의 EGFR과 045의 HER1이 있고, expected는 두 과제 모두 EGFR입니다. 이 파일은 그대로 둡니다.
 
-- 장표와 같은 Part·챕터인지 먼저 확인합니다.
+같은 폴더의 터미널에서 다음 명령을 실행합니다.
 
-- Neo4j 코드는 Browser 입력창에서, bash 명령은 터미널에서 실행합니다. YAML·JSON·Python 파일 링크는 원문을 읽거나 수정할 대상을 뜻합니다.
+```bash
+uv run python scripts/check_exercise.py alias --start
+```
 
-- 터미널 명령의 기준 위치는 저장소의 `labs/bio-target-agent`입니다. 명령이 별도 위치를 지정하면 그 위치를 우선합니다.
+```text
+[alias] data/exercises/alias_her1/start.yaml
+  연결 결과: {'PRJ-ONC-012': 'EGFR', 'PRJ-ONC-045': None}
+FAIL
+```
 
-- 초기화·적재·색인 명령은 기존 데이터에 영향을 줄 수 있습니다. 전용 실습 환경에서 해당 챕터 안내에 따라 실행하고, 조회만 하려면 다시 초기화하지 않습니다.
-
-- 준비된 바이오 DB와 검색 색인이 필요합니다. 제조 DB를 재사용하지 않습니다. 공개본에는 전체 바이오 런타임이 포함되지 않습니다. [실행 전 확인](../../../examples/part03/README.md).
-
-## 1. check_exercise.py
-
-[파일 원문 열기 · `labs/bio-target-agent/scripts/check_exercise.py`](../../../examples/part03/reference/labs/bio-target-agent/scripts/check_exercise.py)
-
-파일에서 장표에 나온 입력·조건·반환값을 확인합니다. 소스 파일 전체를 Neo4j나 터미널에 붙여 넣지 않습니다.
-
-## 결과 확인과 문제 해결
-
-- 실행 오류가 없는지 먼저 확인하고 장표에서 다룬 입력 조건과 실제 반환값을 대조합니다. 실행 성공만으로 정답이라고 판단하지 않습니다.
-
-- 조회가 비면 파라미터 실행 여부, 입력 식별자, 개정판·질환 등 조건, 데이터 적재 여부, 선택 DB를 차례로 확인합니다.
-
-- 검색은 방식·입력어·필터를 맞추고 본문과 출처를 확인합니다. 서로 다른 검색 점수를 절댓값으로 비교하지 않습니다.
-
-- 모델이나 임베딩 호출 명령은 설정된 API 계정과 사용료가 필요할 수 있습니다. 실제 키는 공유하거나 녹화하지 않습니다.
+012가 연결됐으므로 검사 자체는 실행됐습니다. 045의 HER1을 어느 표적으로 해석할지 사전에서 찾지 못했습니다. 파일이나 모듈을 찾지 못했다면 실행 위치와 제공 프로젝트 설치 상태부터 확인합니다.

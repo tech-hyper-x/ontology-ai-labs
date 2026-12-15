@@ -1,37 +1,30 @@
-# Part 3 Ch2 · 실습 안내
+# Part 3 Ch2 · 같은 시점, 같은 대상을 다시 찾기
 
-이 챕터의 조회문은 강의에서 제공한 바이오 프로젝트·DB·저장 벡터가 준비된 상태에서 실행합니다. 공개 저장소에는 바이오 전체 실행 환경이 포함되어 있지 않습니다.
+Ch1에서 만든 [후보 비교표](../ch01/candidate_comparison-completed.csv)의 EGFR 행을 엽니다. 점수가 다르게 보이면 먼저 **어느 판을 언제 받았는지** 확인합니다. 과제 두 건에 적힌 이름이 다르면 **어떤 표적 ID로 연결되는지** 확인합니다.
 
-실행 위치는 제공 프로젝트의 `labs/bio-target-agent`, Neo4j Browser는 `http://localhost:7475`, Bolt는 `localhost:7688`입니다. `:params`와 조회문은 따로 실행합니다.
+## 촬영 전 준비
 
-## 실습 작성표와 완성 예시
-
-빈 양식을 복사해 작성하고, 같은 조건에서 나온 결과를 완성 예시와 대조합니다.
-
-|작성표|빈 양식|완성 예시|
-|---|---|---|
-|가상 과제의 식별자 매핑|[작성표](../../../examples/part03/ch02/identifier_mapping.csv)|[작성 예시](../../../examples/part03/ch02/identifier_mapping-completed.csv)|
-|수집 스냅샷 기준표|[작성표](../../../examples/part03/ch02/snapshot_manifest.csv)|[작성 예시](../../../examples/part03/ch02/snapshot_manifest-completed.csv)|
+- 공개 저장소에는 조회문, 작성표, 보조 스크립트가 있습니다. 데이터와 실행 환경은 강의에서 제공한 바이오 프로젝트를 사용합니다. 저장소의 `examples`와 `labs`가 나란히 있어야 합니다.
+- 터미널에서 저장소 루트 기준 `cd labs/bio-target-agent`를 한 번 실행합니다. 이후 명령은 모두 이 폴더 기준입니다.
+- Ch1에서 준비한 [바이오 Neo4j Browser](http://localhost:7475/)에서 Bolt 포트 `7688`을 확인합니다. 현재 그래프를 유지합니다. 공개 자료 재수집과 DB 초기화는 진행하지 않습니다.
 
 ## 장표 번호별 실습
 
-- [218장 · 스냅샷과 식별자 정리](slide-192.md)
-- [233장 · HER1 누락의 실패 재현](slide-206.md)
-- [234장 · 작업본 수정과 심볼 대응 재검사](slide-207.md)
+|장표|화면과 순서|확인할 내용|
+|---|---|---|
+|218~220|Ch1 후보 비교표 → 진행 지도 → 자료의 시점과 범위|점수와 과제 이름을 다시 확인할 이유|
+|221~223|[공개 자료 범위와 기준표 작성](snapshot.md) → 저장본 요약 → 기준표|릴리스, 수집일, 과제 기준일과 50개 중 후보 3개|
+|224~225|[원본에서 표적까지](snapshot.md#원본에서-표적까지) → 변환 코드|HER1의 원래 표기가 남는 위치|
+|226~228|[공식 MCP 조회](mcp-check.md) → 날짜가 있는 응답 → 기존 기준표|공식 조회 결과는 별도 기록|
+|229~230|[표적과 질환 조회](graph.md) → Browser에서 한 문장씩 실행|유전자·단백질·표적 ID와 질환 교차 참조|
+|231~232|[식별자 대응표](../../../examples/part03/ch02/identifier_mapping-completed.csv) → [별칭 처리 코드](snapshot.md#별칭-처리)|원래 과제 번호 두 개와 공통 표적 한 개|
+|233~234|[시작본 검사](slide-206.md) → [작업본 수정과 재검사](slide-207.md)|045만 누락 → 과제 두 건 모두 EGFR|
+|235~236|[과제 연결과 미연결 조회](graph.md#235장) → 범위 대조|기존 그래프에서 두 과제 확인, LRRK2 보류|
+|237~238|[검색 건수와 출처](graph.md#237장) → 대응표|이름을 연결해도 원문 검색 결과는 달라집니다.|
 
-## 조회문
+## 실습 파일
 
-- [동일성·과제·미연결·별칭 검색·질환 조회](../../../examples/part03/ch02/)
-
-과제의 FAIL은 시작본의 의도된 실패입니다. 작업본 검사 통과와 기존 DB 연결 확인을 나누어 기록합니다.
-
-## 200장 · 공식 MCP 선택 시연
-
-[공식 조회 예제](../../../examples/part03/ch02/S200_01_official_mcp.py)를 제공 프로젝트의 `labs/bio-target-agent`에서 실행합니다.
-
-```bash
-uv run python ../../examples/part03/ch02/S200_01_official_mcp.py list
-uv run python ../../examples/part03/ch02/S200_01_official_mcp.py query
-```
-
-목록의 입력 형식을 먼저 확인합니다. 질환의 연관 상위 50개 중 EGFR과 응답 릴리스를 읽으며, 로컬 스냅샷은 수정하지 않습니다. 공식 서버 인터페이스가 달라졌거나 연결되지 않으면 고정 자료로 돌아갑니다.
+|용도|빈 양식|수업 중 사용|작성 예시|
+|---|---|---|---|
+|수집 기준|[전체 빈 양식](../../../examples/part03/ch02/snapshot_manifest.csv)|[다섯 칸을 비워 둔 시작본](../../../examples/part03/ch02/snapshot_manifest-start.csv)|[완성표](../../../examples/part03/ch02/snapshot_manifest-completed.csv)|
+|과제별 대응 근거|[빈 양식](../../../examples/part03/ch02/identifier_mapping.csv)|231장과 236장에서는 완성표를 펼쳐 비교합니다.|[완성표](../../../examples/part03/ch02/identifier_mapping-completed.csv)|

@@ -1,37 +1,34 @@
-# 234장 · 작업본 수정과 심볼 대응 재검사
+# 234장 · 작업본에 별칭 한 줄 추가
 
-Part 3 / Ch2 · [전체 실습 목차](../../hands-on/README.md)
+[시작본 검사](slide-206.md) · [다음 단계의 그래프 조회](graph.md#235장)
 
-## 시작 전 확인
+1. `labs/bio-target-agent`에서 사본을 만듭니다. 기존 work.yaml이 있으면 별도 이름으로 보관한 뒤 진행합니다. 아래 명령은 기존 파일을 덮어쓰지 않습니다.
 
-- 장표와 같은 Part·챕터인지 먼저 확인합니다.
+```bash
+cp -n data/exercises/alias_her1/start.yaml data/exercises/alias_her1/work.yaml
+```
 
-- Neo4j 코드는 Browser 입력창에서, bash 명령은 터미널에서 실행합니다. YAML·JSON·Python 파일 링크는 원문을 읽거나 수정할 대상을 뜻합니다.
+2. VS Code에서 ⌘P → `data/exercises/alias_her1/work.yaml`을 엽니다. aliases 아래 EGFR 행 다음에 앞 공백 두 칸을 넣고 `HER1: EGFR` 한 줄만 추가합니다. 아래는 수정한 부분의 모양입니다.
 
-- 터미널 명령의 기준 위치는 저장소의 `labs/bio-target-agent`입니다. 명령이 별도 위치를 지정하면 그 위치를 우선합니다.
+```yaml
+aliases:
+  EGFR: EGFR
+  HER1: EGFR
+  ERBB1: EGFR
+  c-Met: MET
+  MET: MET
+```
 
-- 초기화·적재·색인 명령은 기존 데이터에 영향을 줄 수 있습니다. 전용 실습 환경에서 해당 챕터 안내에 따라 실행하고, 조회만 하려면 다시 초기화하지 않습니다.
+3. projects와 expected는 유지합니다. ⌘S로 저장하고 이번에는 --start 없이 실행합니다.
 
-- 준비된 바이오 DB와 검색 색인이 필요합니다. 제조 DB를 재사용하지 않습니다. 공개본에는 전체 바이오 런타임이 포함되지 않습니다. [실행 전 확인](../../../examples/part03/README.md).
+```bash
+uv run python scripts/check_exercise.py alias
+```
 
-## 1. start.yaml
+```text
+[alias] data/exercises/alias_her1/work.yaml
+  연결 결과: {'PRJ-ONC-012': 'EGFR', 'PRJ-ONC-045': 'EGFR'}
+PASS
+```
 
-[파일 원문 열기 · `labs/bio-target-agent/data/exercises/alias_her1/start.yaml`](../../../examples/part03/reference/labs/bio-target-agent/data/exercises/alias_her1/start.yaml)
-
-파일에서 장표에 나온 입력·조건·반환값을 확인합니다. 소스 파일 전체를 Neo4j나 터미널에 붙여 넣지 않습니다.
-
-## 2. check_exercise.py
-
-[파일 원문 열기 · `labs/bio-target-agent/scripts/check_exercise.py`](../../../examples/part03/reference/labs/bio-target-agent/scripts/check_exercise.py)
-
-파일에서 장표에 나온 입력·조건·반환값을 확인합니다. 소스 파일 전체를 Neo4j나 터미널에 붙여 넣지 않습니다.
-
-## 결과 확인과 문제 해결
-
-- 실행 오류가 없는지 먼저 확인하고 장표에서 다룬 입력 조건과 실제 반환값을 대조합니다. 실행 성공만으로 정답이라고 판단하지 않습니다.
-
-- 조회가 비면 파라미터 실행 여부, 입력 식별자, 개정판·질환 등 조건, 데이터 적재 여부, 선택 DB를 차례로 확인합니다.
-
-- 검색은 방식·입력어·필터를 맞추고 본문과 출처를 확인합니다. 서로 다른 검색 점수를 절댓값으로 비교하지 않습니다.
-
-- 모델이나 임베딩 호출 명령은 설정된 API 계정과 사용료가 필요할 수 있습니다. 실제 키는 공유하거나 녹화하지 않습니다.
+두 과제의 표준 심볼이 일치합니다. 검사는 작업본만 읽습니다. 235장에서 확인할 연결은 수업 전에 준비된 Neo4j 그래프에 들어 있습니다.
