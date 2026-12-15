@@ -1,0 +1,13 @@
+# P3 Ch7-2 인용 검토 과제 — Reviewer(workflows/report.py 의 review)가 잡아야 하는 리포트 초안.
+# 도구 결과(정책 v1): MET 0.8739 (1위) · KRAS 0.767 (2위) · EGFR 0.7356 (3위). 참조 번호 MET-SCORE · KRAS-SCORE · EGFR-SCORE
+# 시작 상태의 오류 3가지: ① 첫 문장의 1위 표적이 틀림 ② EGFR 문장에 MET 점수 ③ 출처가 없는 문장
+# 고친 뒤에는 모든 문장이 '출처 확인'이 되고 검토 상태가 passed 여야 한다.
+headline: 사내 우선순위 정책 v1 기준으로 EGFR이 1위(0.8739)입니다.
+findings:
+  - {text: "MET 총점은 0.8739로 가장 높습니다.", target: MET, refs: [MET-SCORE]}
+  - {text: "EGFR 점수는 0.8739입니다.", target: EGFR, refs: [EGFR-SCORE]}
+  - {text: "KRAS 는 안전성 기록이 없어 근거 공백이 있습니다.", target: KRAS, refs: []}
+ranking:
+  - {symbol: MET, total: 0.8739, rank: 1}
+  - {symbol: KRAS, total: 0.767, rank: 2}
+  - {symbol: EGFR, total: 0.7356, rank: 3}
