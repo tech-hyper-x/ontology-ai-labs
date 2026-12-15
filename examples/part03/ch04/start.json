@@ -1,0 +1,42 @@
+{
+  "sources": [
+    {
+      "source_id": "cancer_gene_census@26.09",
+      "release": "26.09"
+    },
+    {
+      "source_id": "europepmc@26.09",
+      "release": "26.09"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev_demo_1",
+      "datasource": "cancer_gene_census",
+      "target_symbol": "EGFR"
+    },
+    {
+      "evidence_id": "ev_demo_2",
+      "datasource": "europepmc",
+      "target_symbol": "EGFR",
+      "pmids": [
+        "34759319"
+      ]
+    },
+    {
+      "evidence_id": "ev_demo_3",
+      "datasource": "cancer_gene_census",
+      "target_symbol": "KRAS"
+    }
+  ],
+  "from_source": [
+    {
+      "evidence": "ev_demo_1",
+      "source": "cancer_gene_census@26.09"
+    },
+    {
+      "evidence": "ev_demo_3",
+      "source": "cancer_gene_census@26.09"
+    }
+  ]
+}
