@@ -1,47 +1,34 @@
-# 206장 · 동일 질환·릴리스의 후보 연관 조회
+# 206장 · 같은 질환과 릴리스로 후보 세 개 조회
 
-Part 3 / Ch1 · [전체 실습 목차](../../hands-on/README.md)
+[Ch1 전체 순서](README.md) · [원본 01_candidates.cypher](../../../examples/part03/ch01/01_candidates.cypher) · [Neo4j Browser](http://localhost:7475)
 
-## 시작 전 확인
+바이오 실습 DB에서 코드 상자 하나씩 순서대로 실행합니다. 각 조회는 읽기 전용입니다.
 
-- 장표와 같은 Part·챕터인지 먼저 확인합니다.
+## 질환과 자료 버전을 등록합니다
 
-- Neo4j 코드는 Browser 입력창에서, bash 명령은 터미널에서 실행합니다. YAML·JSON·Python 파일 링크는 원문을 읽거나 수정할 대상을 뜻합니다.
-
-- 터미널 명령의 기준 위치는 저장소의 `labs/bio-target-agent`입니다. 명령이 별도 위치를 지정하면 그 위치를 우선합니다.
-
-- 초기화·적재·색인 명령은 기존 데이터에 영향을 줄 수 있습니다. 전용 실습 환경에서 해당 챕터 안내에 따라 실행하고, 조회만 하려면 다시 초기화하지 않습니다.
-
-- 준비된 바이오 DB와 검색 색인이 필요합니다. 제조 DB를 재사용하지 않습니다. 공개본에는 전체 바이오 런타임이 포함되지 않습니다. [실행 전 확인](../../../examples/part03/README.md).
-
-## 1. 01_candidates.cypher
-
-[파일 원문 열기 · `examples/part03/ch01/01_candidates.cypher`](../../../examples/part03/ch01/01_candidates.cypher)
-
-먼저 입력 조건을 한 블록씩 단독 실행합니다.
+비교표 B2와 C2를 대조합니다.
 
 ```cypher
 :params {disease: "MONDO_0005233", release: "26.09"}
 ```
 
-이어서 아래 조회문을 실행합니다. 세미콜론으로 구분된 조회문이 여러 개면 한 문장씩 선택해 실행합니다.
+## 세 후보를 조회합니다
+
+표적과 질환이 연결된 기록 중 세 이름과 릴리스를 조건으로 고릅니다. 표의 순서는 연관 점수 내림차순입니다.
 
 ```cypher
-// Part 3 Ch1: same disease/release; no writes.
 MATCH (t:Target)-[:HAS_ASSOCIATION]->(a:Association)-[:FOR_DISEASE]->(d:Disease {mondo_id:$disease})
 WHERE t.symbol IN ['EGFR','KRAS','MET'] AND a.release=$release
 RETURN t.symbol AS symbol,t.target_id AS target_id,a.score AS association_score,a.rank AS overall_rank,a.release AS release,a.types AS evidence_types
 ORDER BY association_score DESC;
 ```
 
-`MATCH`에서 찾는 대상과 연결 방향을 보고, `WHERE`의 제한 조건과 `RETURN`의 반환 항목을 차례로 읽습니다. `count`는 개수, `ORDER BY`는 정렬 기준, `LIMIT`는 최대 반환 개수를 뜻합니다.
+## 결과 대조
 
-## 결과 확인과 문제 해결
+|표적|association_score|overall_rank|release|
+|---|---|---|---|
+|EGFR|0.8884|1|26.09|
+|KRAS|0.8338|2|26.09|
+|MET|0.8057|6|26.09|
 
-- 실행 오류가 없는지 먼저 확인하고 장표에서 다룬 입력 조건과 실제 반환값을 대조합니다. 실행 성공만으로 정답이라고 판단하지 않습니다.
-
-- 조회가 비면 파라미터 실행 여부, 입력 식별자, 개정판·질환 등 조건, 데이터 적재 여부, 선택 DB를 차례로 확인합니다.
-
-- 검색은 방식·입력어·필터를 맞추고 본문과 출처를 확인합니다. 서로 다른 검색 점수를 절댓값으로 비교하지 않습니다.
-
-- 모델이나 임베딩 호출 명령은 설정된 API 계정과 사용료가 필요할 수 있습니다. 실제 키는 공유하거나 녹화하지 않습니다.
+MET는 고른 세 후보 중 세 번째이며 전체 순위는 6위입니다. [비교표](candidate_comparison-start.csv)의 D열에 점수를 옮깁니다. target_id는 표적 식별자입니다. 개별 근거의 번호는 [213장](slide-187.md)에서 찾습니다.
