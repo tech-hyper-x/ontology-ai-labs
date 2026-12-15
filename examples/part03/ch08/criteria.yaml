@@ -1,0 +1,99 @@
+# 수업에서 읽는 평가 기준 9건 발췌 · 전체 문항 22개
+version: bio-eval-set-1
+items:
+- id: R-G12C
+  type: retrieval
+  example: Q-G12C
+  question: KRAS G12C 억제제 치료 후 내성이 생기는 이유를 다룬 논문은?
+  query_en: KRAS G12C inhibitor resistance sotorasib adagrasib
+  modes:
+  - hybrid
+  - bm25
+  k:
+  - 1
+  - 5
+  source: paper
+  label_scope: 후보 = 초록에 'G12C' 와 'resist' 가 모두 있는 21편 중 원문을 읽은 8편 + 첫 실행 상위 5위 안의 미판정 1편
+  relevant:
+  - '39914665'
+  - '33824136'
+  - '34161704'
+  - '34759319'
+  - '39661665'
+  - '39215000'
+  partial:
+  - '34471232'
+  - '39047616'
+  not_relevant:
+  - '37683526'
+  basis: 각 초록이 KRAS G12C 억제제(sotorasib · adagrasib · MRTX849) 획득 내성의 유전 변이 · 우회 신호 · 적응 기전을 직접 보고
+- id: REL-ALIAS
+  type: relation
+  tool: resolve_entity
+  inputs:
+  - name: HER1
+    expect: EGFR
+  - name: c-Met
+    expect: MET
+  - name: ERBB1
+    expect: EGFR
+  - name: HGFR
+    expect: MET
+  basis: data/processed/crosswalk.csv 의 alias → symbol 행
+- id: CIT-001
+  type: citation
+  claim_id: CLM-001
+  expect_path_ok: true
+- id: CIT-002
+  type: citation
+  claim_id: CLM-002
+  expect_path_ok: true
+- id: CIT-003
+  type: citation
+  claim_id: CLM-003
+  expect_path_ok: false
+  error_category: wrong_target
+- id: CIT-004
+  type: citation
+  claim_id: CLM-004
+  expect_path_ok: false
+  error_category: missing_id
+- id: CIT-005
+  type: citation
+  claim_id: CLM-005
+  expect_path_ok: true
+- id: CIT-006
+  type: citation
+  claim_id: CLM-006
+  expect_path_ok: true
+  note: 경로는 맞지만 의미 불일치 — 의미는 semantic_review.csv
+- id: TS-S1
+  type: tool_selection
+  example: S1
+  intent: compare
+  required:
+  - resolve_entity
+  - find_candidate_targets
+  - get_target_evidence
+  - get_compounds
+  - check_internal
+  - search_literature
+  - score_target
+  - check_citation_link
+  forbidden: []
+  before:
+  - - resolve_entity
+    - score_target
+  - - get_target_evidence
+    - score_target
+  - - score_target
+    - check_citation_link
+  max_calls:
+    score_target: 1
+    get_target_evidence: 3
+    get_compounds: 3
+    check_internal: 3
+    search_literature: 3
+  answer:
+    top_target: MET
+    excluded: []
