@@ -1,0 +1,2 @@
+claim_id,evidence_id,pmid,semantic_label,source_span,reason,reviewer,reviewed_at
+CLM-006,523ed75134e674554acea8f63d0c1032a12f0a1f,38843488,mismatch,초록 후반 · treatment-related adverse events,초록에 보고된 사례가 있어 보고되지 않았다는 주장과 어긋남,실습 예시,2026-12-15

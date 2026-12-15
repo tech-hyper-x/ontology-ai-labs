@@ -1,0 +1,2 @@
+question_id,target,pmid,source_span,phrase,judgment_deferred
+Q-RESIST,EGFR,40505315,제목,acquired resistance,제목만으로 특정 기전의 타당성 판단 보류

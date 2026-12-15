@@ -1,0 +1,7 @@
+sentences:
+  - {id: S1, gold: true,  text: "Patients with MET exon 14 skipping responded to capmatinib."}
+  - {id: S2, gold: true,  text: "c-Met amplification is a bypass mechanism of resistance to osimertinib."}
+  - {id: S3, gold: false, text: "All patients met the eligibility criteria and were followed for 24 months."}
+  - {id: S4, gold: false, text: "Enrolled cases MET the inclusion criteria of the gene panel study."}
+  - {id: S5, gold: true,  text: "MET inhibitor tepotinib showed durable responses."}
+overrides: []
