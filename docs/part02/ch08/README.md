@@ -4,6 +4,20 @@ Ch7에서 남긴 도구 결과와 답변 검사 기록을 기대 답과 대조�
 
 아래 명령은 모두 `ontology-ai-labs/labs/mfg-bom-agent`에서 실행합니다. 기존 데이터·그래프를 재적재하거나 기준 답을 덮어쓰지 않습니다.
 
+저장소 최상위 폴더에서 시작했다면 다음 명령으로 이동합니다. 이미 `mfg-bom-agent` 폴더에 있다면 이 단계는 건너뜁니다.
+
+```bash
+cd labs/mfg-bom-agent
+```
+
+| 촬영 순서 | 표로 보기 | 상세 결과 보기 |
+|---|---|---|
+| 183장 · 기준 답 검산 | [생산 대수와 금액 비교](#기준-답-표로-보기) | [기준 답의 원래 필드 확인](#기준-답-상세-보기) |
+| 185장 · 응답 채점 | [도구와 답변 판정 비교](#채점-표로-보기) | [사례별 JSON 확인](#채점-상세-보기) |
+| 188장 · 예상 판정 대조 | [체크 옵션으로 검증](#예상-판정과-대조하기) | [검증과 상세 출력 함께 보기](#채점-상세-보기) |
+
+강의에서는 기본 표를 사용합니다. `--raw`를 붙이면 같은 계산과 채점 결과를 원래 필드 이름으로 볼 수 있습니다.
+
 ## 실습 작성표와 완성 예시
 
 빈 양식을 복사해 작성하고, 같은 조건에서 나온 결과를 완성 예시와 대조합니다.
@@ -16,6 +30,8 @@ Ch7에서 남긴 도구 결과와 답변 검사 기록을 기대 답과 대조�
 
 ## 1. 조건과 기대 답 읽기
 
+### 기준 답 표로 보기
+
 ```bash
 uv run python ../../examples/part02/ch08/ch08_reference.py
 ```
@@ -24,38 +40,99 @@ uv run python ../../examples/part02/ch08/ch08_reference.py
 
 기준은 Golden Set 1.1, snapshot `a78f9eb`, 최신 판 `6b2c5a9`입니다. 문항에 지정된 과거 판·ECN은 그 조건으로 읽습니다. 45문항은 수량 10·원가 10·관계 탐색 10·Revision/ECN 8·문서 근거 7입니다.
 
-- G01: 서보 50대 총소요량 200 ea
-- G16: 모터 단가 15% 인상·100대 부품비 증가액 3869.10 USD
-- G36: 2023-10-04 ECN 전후 1대 차이 13.98 USD **감소**
+첫 줄의 **기준 답 45문항 일치**는 CSV로 다시 계산한 결과가 배포한 기준 답과 일치한다는 뜻입니다. 이 단계에서는 에이전트를 실행하지 않습니다.
+
+| 문항 | 검산 항목 | 생산 대수 | 기준 답 | 증감 방향 |
+|---|---|---:|---:|---|
+| G01 | 서보 수량 | 50대 | 200개 | - |
+| G16 | 모터 단가 인상 | 100대 | 3869.10 USD | 증가 |
+| G36 | 설계 변경 | 1대 | 13.98 USD | 감소 |
+
+G16은 모터 단가가 15% 올랐을 때의 추가 부품비입니다. G36은 2023년 10월 4일 설계 변경 전후의 원가 차이입니다. 두 행은 금액과 함께 마지막 열의 증가·감소 방향까지 확인합니다.
+
+### 기준 답 상세 보기
+
+```bash
+uv run python ../../examples/part02/ch08/ch08_reference.py --raw
+```
+
+위 세 문항의 기준 답을 파이썬 딕셔너리로 출력합니다. G01에서 `units=50`은 생산 대수, `value='200'`은 필요한 수량, `unit='ea'`는 낱개를 뜻합니다. G16과 G36에서는 `direction`이 각각 `increase`와 `decrease`인지 확인합니다. `tol`은 값 비교에 허용하는 오차입니다.
 
 [reference.py](../../../labs/mfg-bom-agent/src/mfg_bom_agent/evaluation/reference.py)는 업무 도구와 Neo4j를 쓰지 않지만 같은 processed CSV를 사용합니다. 원천 자료 자체의 정확성은 별도로 확인해야 합니다. `scripts/build_golden.py`의 전체 실행은 기준 파일을 덮어쓰므로 이번 연습에서는 사용하지 않습니다.
 
 ## 2. 먼저 예상하고 채점하기
 
-[교육용 사례](worksheets/score-cases.json)에서 두 사례를 골라 예상 판정과 이유를 적습니다. 이어서 기존 [score 함수](../../../labs/mfg-bom-agent/src/mfg_bom_agent/evaluation/scoring.py)를 호출합니다.
+### 채점 표로 보기
+
+[교육용 사례](worksheets/score-cases.json)의 응답 8개를 [채점 함수](../../../labs/mfg-bom-agent/src/mfg_bom_agent/evaluation/scoring.py)로 확인합니다. DB나 모델을 호출하지 않습니다.
 
 ```bash
 uv run python ../../examples/part02/ch08/ch08_score.py
-uv run python ../../examples/part02/ch08/ch08_score.py --check
-uv run pytest -q tests/test_evaluation.py
 ```
 
-응답 8개는 **채점 연습을 위해 구성한 입력**입니다. 과거 실제 모델 응답 원본이나 현재 45문항 성능 측정 자료가 아닙니다. DB·모델을 호출하지 않습니다. `--check`는 제공 사례의 예상 자동 판정을 확인합니다. 틀린 답을 false로 잡으면 예상대로 동작한 것입니다.
+한 줄이 한 사례입니다. 먼저 첫 두 줄을 비교합니다. 둘 다 도구는 200개를 계산했지만, 두 번째 답변은 200팩이라고 적었습니다. 그래서 `tool_correct`는 둘 다 `true`이고 `answer_correct`만 둘째 줄에서 `false`로 바뀝니다.
 
-|사례|관찰할 것|
-|---|---|
-|quantity_correct|정상 답변·도구 결과 일치|
-|quantity_wrong_unit|200개를 200팩으로 작성|
-|motor_wrong_value|도구 증가액은 맞지만 결론 금액 오류|
-|direction_wrong|ECN 감소액을 증가로 표현|
-|path_omitted|도구 경로의 drive wheel이 결론에 없음|
-|doc_not_cited|문서 목록에는 있지만 답변에서 인용하지 않음|
-|quantity_condition_gap|50대 질문에 “100대에 200개”: 현재 자동 채점은 통과|
-|doc_path_only_gap|문서 경로만 작성: answer=true, evidence=false|
+| 표의 행 | 문항과 사례 | 도구 판정 `tool_correct` | 답변 판정 `answer_correct` | 오류 코드 / 검토 |
+|---|---|---|---|---|
+| 1 | G01 서보 수량 정상 | true | true | - |
+| 2 | G01 서보 단위 오류 | true | false | wrong_unit |
+| 3 | G16 모터 금액 오류 | true | false | wrong_value |
+| 4 | G36 증감 방향 오류 | true | false | wrong_direction |
+| 5 | G30 조립품 누락 | true | false | missing_item |
+| 6 | G43 문서 인용 누락 | true | false | wrong_value |
+| 7 | G01 생산 대수 불일치 | true | true | 수동 검토 |
+| 8 | G43 문서 경로만 기재 | false | true | 수동 검토 |
+
+### 예상 판정과 대조하기
+
+188장에서는 [서보 단위 오류](worksheets/score-cases.json#L34-L56)와 [금액 방향 오류](worksheets/score-cases.json#L90-L112)를 먼저 읽습니다. 예상한 오류를 채점기가 구분하는지 확인하려면 같은 명령에 `--check`를 붙입니다.
+
+```bash
+uv run python ../../examples/part02/ch08/ch08_score.py --check
+```
+
+아래에 **예상 판정 8건 일치**가 나오면 각 사례의 채점 결과가 `expected_auto`에 적어 둔 판정과 일치한 것입니다. 두 번째와 네 번째 답변은 틀렸지만, 채점기가 각각 `wrong_unit`과 `wrong_direction`으로 잡아냈으므로 두 건 모두 일치한 사례에 포함됩니다. 이 숫자로 에이전트의 정답률을 계산할 수는 없습니다.
+
+### 채점 상세 보기
+
+판정 근거를 읽으려면 다음 명령을 실행합니다. 각 사례가 JSON 한 줄로 나오고 마지막에 완료 문구가 표시됩니다.
+
+```bash
+uv run python ../../examples/part02/ch08/ch08_score.py --raw
+```
+
+둘째 줄의 `quantity_wrong_unit`을 찾습니다. `expected_auto` 안에는 예상 판정이 있고, 그 밖의 `tool_correct`, `answer_correct`, `reason`은 실제 채점 결과입니다. `detail`에서 기준 답 200 ea와 답변의 200 pack을 대조합니다.
+
+예상 판정도 함께 검사하려면 두 옵션을 같이 씁니다. 상세 출력에서는 불일치가 생기면 해당 사례와 필드를 표시하고 중단합니다.
+
+```bash
+uv run python ../../examples/part02/ch08/ch08_score.py --check --raw
+```
+
+### 표와 상세 결과의 사례 대조
+
+|표의 행|상세 출력의 `case`|확인할 내용|
+|---|---|---|
+|1|quantity_correct|정상 답변과 도구 결과 일치|
+|2|quantity_wrong_unit|200개를 200팩으로 작성|
+|3|motor_wrong_value|도구 증가액은 맞지만 결론 금액 오류|
+|4|direction_wrong|설계 변경으로 감소한 금액을 증가로 표현|
+|5|path_omitted|도구 경로의 drive wheel이 결론에 없음|
+|6|doc_not_cited|문서 목록에는 있지만 답변에서 인용하지 않음|
+|7|quantity_condition_gap|50대 질문에 “100대에 200개”라고 답했지만 자동 채점 통과|
+|8|doc_path_only_gap|문서 경로만 작성해 답변은 통과하고 근거는 실패|
 
 마지막 두 사례는 `manual_review_required=true`입니다. 자동 통과를 업무적 정답으로 인정하지 말고 조건과 근거를 직접 확인하세요. 입력의 `expected_auto`는 현 채점기의 예상 동작을 기록한 값입니다.
 
-`tool_correct`, `answer_correct`, `evidence_correct`, `verification_status`, `answerability`를 나누어 읽습니다. 이 예제는 Ch7 verify를 실행하지 않아 `verification_status=not_run`입니다. 집합 문항의 도구 정답은 결론도 참고하고, 숫자 문항의 도구 정답은 값·단위 중심이므로 실제 도구 인자와 근거를 함께 보세요.
+191장에서는 마지막 두 줄을 다시 봅니다. G01은 질문의 50대를 답변에서 100대로 바꿨습니다. G43은 문서 경로를 적었지만 검색 결과에 해당 문서가 없어 `answer_correct=true`, `evidence_correct=false`입니다.
+
+이 예제는 Ch7의 출력 검사를 실행하지 않아 `verification_status=not_run`입니다. 집합 문항의 도구 판정은 결론도 참고하고, 숫자 문항의 도구 판정은 값·단위 중심이므로 실제 도구 인자와 근거를 함께 확인합니다.
+
+채점 함수 자체의 테스트까지 확인하려면 다음 명령을 실행합니다.
+
+```bash
+uv run pytest -q tests/test_evaluation.py
+```
 
 ## 3. 오류 원인을 근거로 적기
 
