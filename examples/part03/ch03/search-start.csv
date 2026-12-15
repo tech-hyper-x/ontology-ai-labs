@@ -1,0 +1,4 @@
+﻿mode,rank,pmid,bm25_rank,vector_rank,evidence_targets,source_span,interpretation
+bm25,1,,1,해당 없음,,,
+vector,1,,해당 없음,1,,,
+hybrid,1,,4,4,,,

@@ -1,5 +1,5 @@
 // :params와 MATCH는 별도로 실행
-:params {"target": "EGFR", "disease": "MONDO_0005233"}
+:params {target: "EGFR", disease: "MONDO_0005233"}
 
 // CQ-02 표적 T–질환 D 연관의 근거 유형별 점수는? (queries/cq_02_type_scores.cypher)
 MATCH (t:Target)

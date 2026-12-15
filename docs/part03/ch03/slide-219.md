@@ -1,31 +1,18 @@
-# 247장 · 관계 방향과 필수 연결의 작성 실습
+# 246~247장 · 화살표의 방향과 연결 개수
 
-Part 3 / Ch3 · [전체 실습 목차](../../hands-on/README.md)
+[Ch3 실습 순서](README.md)
 
-## 시작 전 확인
+[schema.yaml](../../../examples/part03/reference/labs/bio-target-agent/ontology/schema.yaml)의 116~118행과 125행을 봅니다. ① Target → Association → Evidence → Source를 읽은 뒤 ② Claim → Evidence를 읽습니다. 두 경로가 Evidence에서 만납니다.
 
-- 장표와 같은 Part·챕터인지 먼저 확인합니다.
+## 두 행을 직접 작성합니다
 
-- Neo4j 코드는 Browser 입력창에서, bash 명령은 터미널에서 실행합니다. YAML·JSON·Python 파일 링크는 원문을 읽거나 수정할 대상을 뜻합니다.
+[시작본](../../../examples/part03/ch03/relation-start.csv)을 내려받아 편집합니다. [빈 양식](../../../examples/part03/ch03/relation_worksheet.csv)은 처음부터 작성할 때 사용합니다. A열의 콜론 뒤는 도착점의 종류입니다. Cypher의 실제 관계 이름은 두 줄 모두 `FROM_SOURCE`입니다.
 
-- 터미널 명령의 기준 위치는 저장소의 `labs/bio-target-agent`입니다. 명령이 별도 위치를 지정하면 그 위치를 우선합니다.
+|셀|입력|이유|
+|---|---|---|
+|B4 / C4|Evidence / Source|근거에서 제공 출처로 이동합니다.|
+|D4|정확히1개|자료 한 건의 출처와 릴리스를 특정합니다.|
+|B5 / C5|Evidence / Paper|같은 근거에서 관련 논문으로 이동합니다.|
+|D5|0개 이상|논문 번호가 없거나 여러 편일 수 있습니다.|
 
-- 초기화·적재·색인 명령은 기존 데이터에 영향을 줄 수 있습니다. 전용 실습 환경에서 해당 챕터 안내에 따라 실행하고, 조회만 하려면 다시 초기화하지 않습니다.
-
-- 준비된 바이오 DB와 검색 색인이 필요합니다. 제조 DB를 재사용하지 않습니다. 공개본에는 전체 바이오 런타임이 포함되지 않습니다. [실행 전 확인](../../../examples/part03/README.md).
-
-## 1. schema.yaml
-
-[파일 원문 열기 · `labs/bio-target-agent/ontology/schema.yaml`](../../../examples/part03/reference/labs/bio-target-agent/ontology/schema.yaml)
-
-파일에서 장표에 나온 입력·조건·반환값을 확인합니다. 소스 파일 전체를 Neo4j나 터미널에 붙여 넣지 않습니다.
-
-## 결과 확인과 문제 해결
-
-- 실행 오류가 없는지 먼저 확인하고 장표에서 다룬 입력 조건과 실제 반환값을 대조합니다. 실행 성공만으로 정답이라고 판단하지 않습니다.
-
-- 조회가 비면 파라미터 실행 여부, 입력 식별자, 개정판·질환 등 조건, 데이터 적재 여부, 선택 DB를 차례로 확인합니다.
-
-- 검색은 방식·입력어·필터를 맞추고 본문과 출처를 확인합니다. 서로 다른 검색 점수를 절댓값으로 비교하지 않습니다.
-
-- 모델이나 임베딩 호출 명령은 설정된 API 계정과 사용료가 필요할 수 있습니다. 실제 키는 공유하거나 녹화하지 않습니다.
+[완성표](../../../examples/part03/ch03/relation_answers.csv)의 4·5행과 대조합니다. F열은 규칙의 이유입니다. 이어서 [248장](slide-220.md)에서 같은 근거 번호를 사용합니다.
