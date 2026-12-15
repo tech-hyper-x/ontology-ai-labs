@@ -1,0 +1,5 @@
+{"source_line": 1, "run_id": "160814-bbf90b", "event_id": "E01", "time": "16:08:15.603", "event": "run_started", "actor": {"role": "표적 비교", "authenticated": false}, "conditions": {"release": "26.09", "retrieved_at": "2026-10-26", "dataset_version": "bio-0.1", "policy": "v1"}}
+{"source_line": 41, "run_id": "160814-bbf90b", "event_id": "E41", "time": "16:08:18.043", "event": "tool_started", "call_id": "7f6e3c73", "tool": "score_target", "inputs": {"targets": ["EGFR", "KRAS", "MET"], "policy": "v1"}}
+{"source_line": 42, "run_id": "160814-bbf90b", "event_id": "E42", "time": "16:08:18.088", "event": "tool_finished", "call_id": "7f6e3c73", "tool": "score_target", "summary": "MET 0.8739 · KRAS 0.767 · EGFR 0.7356", "result_status": "ok", "meta": {"policy": "prioritization_policy_v1"}}
+{"source_line": 48, "run_id": "160814-bbf90b", "event_id": "E48", "time": "16:08:36.610", "event": "step", "detail": "passed · 확인 9 · 실패 0 · 뺀 주장 1 · 문제 missing_reference"}
+{"source_line": 49, "run_id": "160814-bbf90b", "event_id": "E49", "time": "16:08:36.685", "event": "run_finished", "status": "completed"}
