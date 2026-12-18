@@ -10,20 +10,22 @@
 
 ## Ch4-1 · 후보 세 개의 근거 적재
 
+269장의 가운데 Neo4j가 이번 실습에서 확인할 데이터 계층입니다. Ch3에서 정한 근거별 출처 규칙을 입력 파일과 그래프에서 대조합니다. Ch4-2에서는 같은 근거 ID로 출처와 논문을 조회하고, Ch5에서 초록 검색에 쓸 자료를 구분합니다.
+
 |장표|화면과 작업|확인할 결과|
 |---|---|---|
-|262~264|[관계표](../../../examples/part03/ch03/relation_answers.csv)와 적재 순서|Source는 한 곳, Paper는 0개 이상|
-|265~266|[파일 대조](files.md) → [세 후보의 근거 한 건씩](../../../examples/part03/ch04/path-review.csv)|앞 관계의 end와 다음 관계의 start가 같은지 확인|
-|267|[load.py 읽기](load.md)|양끝을 찾는 두 MATCH와 MERGE|
-|268|[입력 행 수와 DB 검사](counts.md)|실제 연결 수와 근거별 위반 수를 분리|
-|269|[출처 하나 복구](repair.md)|작업본에서 연결 2개가 3개로 바뀜|
+|267~269|[관계표](../../../examples/part03/ch03/relation_answers.csv)와 적재 순서|Source는 한 곳, Paper는 0개 이상|
+|270~271|[파일 대조](files.md) → [세 후보의 근거 한 건씩](../../../examples/part03/ch04/path-review.csv)|앞 관계의 end와 다음 관계의 start가 같은지 확인|
+|272|[load.py 읽기](load.md)|양끝을 찾는 두 MATCH와 MERGE|
+|273|[입력 행 수와 DB 검사](counts.md)|실제 연결 수와 근거별 위반 수를 분리|
+|274|[출처 하나 복구](repair.md)|작업본에서 연결 2개가 3개로 바뀜|
 
 ## Ch4-2 · 출처 경로 질의
 
 |장표|화면과 작업|확인할 결과|
 |---|---|---|
-|270~271|[세 입력 조건과 결과 기록 준비](queries.md)|표적, 질환, 근거 번호|
-|272~273|[EGFR과 KRAS 조회](queries.md) → [작성용 표](../../../examples/part03/ch04/result-start.csv) → [완성표](../../../examples/part03/ch04/result-completed.csv)|출처, 논문 번호, 초록 유무와 확인 범위|
-|274~275|[같은 세 행과 실제 그래프를 따로 검사](missing.md)|예제 2행과 3행, 실제 위반 0행의 차이|
+|275~277|[세 입력 조건과 결과 기록 준비](queries.md)|표적, 질환, 근거 번호|
+|278~279|[EGFR과 KRAS 조회](queries.md) → [작성용 표](../../../examples/part03/ch04/result-start.csv) → [완성표](../../../examples/part03/ch04/result-completed.csv)|출처, 논문 번호, 초록 유무와 확인 범위|
+|280~281|[같은 세 행과 실제 그래프를 따로 검사](missing.md)|예제 2행과 3행, 실제 위반 0행의 차이|
 
 표에 논문 번호만 있는 경우와 초록까지 있는 경우를 구분해 두면 Ch5에서 어떤 문서를 초록 검색에 쓸지 결정할 수 있습니다.

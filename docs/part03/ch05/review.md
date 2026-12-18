@@ -1,8 +1,8 @@
-# 288장 · 문헌과 문장의 의미 대조
+# 295장 · 문헌과 문장의 의미 대조
 
 [검토용 주장](../../../examples/part03/reference/labs/bio-target-agent/data/golden/claims.yaml#L32-L36)은 일부러 잘못된 인용을 붙인 CLM-006입니다. 로컬 `data/golden/semantic_review.csv` 마지막 행에는 사전 판정 mismatch가 있지만 pmid와 source_span이 비어 있습니다.
 
-[인용 조회문](../../../examples/part03/ch05/06_review.cypher)의 CITES → FROM_SOURCE를 따라갑니다. ①은 [Neo4j](http://localhost:7475/)에서 실행합니다. ②는 bio-target-agent 터미널에서 시작표를 복사합니다. 기존 작업 파일은 보존됩니다. ③은 아래 표대로 편집해 UTF-8 CSV로 저장한 뒤 터미널에서 실행합니다.
+[인용 조회문](../../../examples/part03/ch05/06_review.cypher)의 CITES → FROM_SOURCE를 따라갑니다. ①은 [Neo4j](http://localhost:7475/)에서 실행합니다. ②는 bio-target-agent 터미널에서 시작표를 복사합니다. 기존 work.csv가 있으면 먼저 다른 이름으로 보관합니다. D2의 not_reviewed를 검토한 값으로 바꿉니다. ③은 아래 표대로 편집해 UTF-8 CSV로 저장한 뒤 터미널에서 실행합니다.
 
 ### ① · 인용 경로
 

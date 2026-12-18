@@ -1,6 +1,6 @@
-# 283~286장 · 질문과 순위 비교
+# 289~293장 · 질문과 순위 비교
 
-### 284장 · 논문 번호가 있는 경우
+### 291장 · 논문 번호가 있는 경우
 
 [번호 조회문](../../../examples/part03/ch05/04_paper_by_id.cypher)을 [Neo4j](http://localhost:7475/)에서 실행합니다. pmid는 34526717, chunk_id는 PMID:34526717입니다. source는 paper이고 초록이 있습니다.
 
@@ -12,7 +12,7 @@ RETURN p.pmid AS pmid, p.chunk_id AS chunk_id, p.source AS source,
        p.has_abstract AS has_abstract, p.title AS title;
 ```
 
-### 285장 · 번호를 모를 때
+### 292장 · 번호를 모를 때
 
 저장 질문 Q-RESIST는 EGFR 억제제 내성 기전을 다룬 문헌을 찾습니다. [Ch3 검색 관찰표](../../../examples/part03/ch03/search_observation-completed.csv)와 비교합니다.
 
@@ -76,7 +76,9 @@ RETURN doc.pmid AS pmid,
 ORDER BY rrf DESC, best, chunk_id;
 ```
 
-### 286장 · 4위 문서가 첫 줄에 오는 이유
+결과표가 길면 첫 행의 pmid와 두 순위를 확인한 뒤 evidence_targets 오른쪽의 score를 읽습니다. 두 번째 행으로 내려가 3위와 8위를 대조합니다.
+
+### 293장 · 4위 문서가 첫 줄에 오는 이유
 
 | PMID | 키워드 | 벡터 | 결합 점수 | 결합 순위 |
 |---|---:|---:|---:|---:|

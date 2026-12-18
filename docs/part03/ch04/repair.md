@@ -1,4 +1,4 @@
-# 269장 · 빠진 출처 연결 하나만 복구하기
+# 274장 · 빠진 출처 연결 하나만 복구하기
 
 [Ch4 순서](README.md) · [시작본](../../../examples/part03/ch04/start.json) · [완성본](../../../examples/part03/ch04/completed.json) · [검사 함수](../../../examples/part03/reference/labs/bio-target-agent/scripts/check_exercise.py#L46-L60)
 

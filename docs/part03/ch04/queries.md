@@ -1,10 +1,10 @@
-# 270~273장 · 출처와 문헌을 따로 조회하기
+# 275~279장 · 출처와 문헌을 따로 조회하기
 
 [Ch4 순서](README.md) · [시작표](../../../examples/part03/ch04/result-start.csv) · [완성표](../../../examples/part03/ch04/result-completed.csv)
 
 [바이오 Browser](http://localhost:7475/)에서 아래 상자를 **각각** 실행합니다. 01은 표적, 질환, 근거 번호가 본문에 있습니다. 릴리스는 결과에서 읽습니다. 02는 근거 번호만 등록한 뒤 본문을 실행합니다. 표적을 바꿀 때 이 번호를 다시 등록합니다.
 
-## 272장 · EGFR
+## 278장 · EGFR
 
 [01 출처](../../../examples/part03/ch03/01_evidence_path.cypher) · [02 문헌](../../../examples/part03/ch03/02_evidence_papers.cypher)
 
@@ -37,7 +37,7 @@ RETURN e.evidence_id AS evidence_id, ty.code AS type, e.datasource AS datasource
                 abstract: left(p.abstract, 600)} END) AS papers;
 ```
 
-## 273장 · KRAS
+## 279장 · KRAS
 
 [01 출처](../../../examples/part03/ch04/01_kras.cypher) · [02 문헌](../../../examples/part03/ch04/02_kras.cypher)
 
