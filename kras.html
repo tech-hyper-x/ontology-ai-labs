@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KRAS 점수 검산 · Part 3 Ch6-2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18181a;color:#f8f8fa;font:clamp(16px,1.38vw,28px)/1.42 Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.02em;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{width:93%;max-width:1820px;margin:auto;padding:2.1vh 0}header,.row,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+header{padding-bottom:.65em;border-bottom:1px solid #545459;font-size:.87em}b{font-weight:650}a{color:#ff779b;text-underline-offset:.2em;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:2em;margin:.47em 0 .43em;line-height:1.2;letter-spacing:-.045em}small{font-size:.85em;color:#c7c7d1}
+.grid{display:grid;grid-template-columns:minmax(0,2.16fr) minmax(0,1fr);gap:1em}
+table,aside{background:#242426;border:1px solid #454549;border-radius:.58em;overflow:hidden}table{width:100%;border-spacing:0;table-layout:fixed}
+th,td{padding:.58em .48em;text-align:right;border-bottom:1px solid #3c3c42;font-weight:500}
+th{font-size:.88em;color:#dddde5;background:#303035}td:first-child,th:first-child{color:#aaaab4;text-align:center;width:6.5%;background:#2c2c30;font-size:.8em}
+th:nth-child(2),td:nth-child(2){text-align:left;width:25%}td:last-child,th:last-child{padding-right:1em}
+th span{color:#aaaab4;font-size:.82em;margin-right:.36em}td:last-child{font-weight:680;color:#ff8bad}
+tfoot td{border:0;background:#303035;font-weight:bold}
+tr.hot td{background:#4b2935;color:#fff}tr.hot td:last-child{color:#ff9cba}
+aside{padding:.94em 1.05em;display:flex;flex-direction:column;gap:.4em}aside strong{font-size:1.14em}aside p{margin:0;color:#dedee4;line-height:1.52;font-size:.94em}
+#detail{margin-top:auto}#detail .row{padding:.27em 0;border-top:1px solid #48484d}
+#detail b,aside small{color:#ff89aa}#detail span{font-size:.93em}
+code{font:600 1em ui-monospace,Menlo,monospace;display:block;margin:.5em 0}
+button{color:#eeeef4;background:#303035;border:1px solid #515159;border-radius:.43em;padding:.56em .95em;cursor:pointer;font:inherit;font-weight:600}
+button:disabled{opacity:.46;cursor:default}button:hover:enabled{filter:brightness(1.14)}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+#next{background:#ff739c;color:#20131a;border-color:#ff739c;min-width:9em}#next:disabled{background:#34343a;border-color:#54545c;color:#dfdfe6;opacity:1}
+nav{justify-content:flex-end}footer{margin-top:.93em;padding-top:.8em;border-top:1px solid #454549;font-size:.92em}
+#dots{display:flex;gap:.28em;margin-bottom:.45em}#dots i{height:.17em;flex:1;background:#45454c}#dots .on{background:#ff7199}
+#mode{color:#ff8cae;font-weight:650}#note{max-width:56%}
+@media(max-width:880px){.grid{display:block}aside{margin-top:.8em}footer,header{flex-wrap:wrap}#note{max-width:100%}th,td{padding:.5em .2em}th span{display:none}th:nth-child(2),td:nth-child(2){width:27%}nav{flex-wrap:wrap}#next{min-width:auto}}
+</style></head><body><main>
+<header><b>PART 03　/　CH 06-2　 ·　 307장</b><a href="https://github.com/tech-hyper-x/ontology-ai-labs/blob/main/examples/part03/ch06/score-start.csv" target="_blank" rel="noopener">GitHub　score-start.csv ↗</a></header>
+<div class="row"><h1>KRAS 총점 검산</h1><span id="mode"></span></div>
+<div class="grid">
+<table aria-label="KRAS 가중 점수 표"><thead><tr><th>1</th><th><span>A</span>항목</th><th><span>B</span>항목 점수</th><th><span>C</span>가중치</th><th><span>D</span>가중 점수</th></tr></thead><tbody id="rows"></tbody><tfoot id="sum"></tfoot></table>
+<aside aria-live="polite"><div id="dots" aria-hidden="true"></div><small id="step"></small><strong id="title"></strong><p id="intro"></p><div id="detail"></div></aside>
+</div>
+<footer><small id="note"></small><nav><button id="reset">처음부터</button><button id="back">이전</button><button id="next"></button></nav></footer>
+<script>
+const rows=[["유전 근거", 0.9233, 0.3], ["약물화", 1.0, 0.25], ["안전성", 0.5, 0.15], ["신규성", 0.8, 0.15], ["사내 적합성", 0.3, 0.15]],egfr=0.7356,el=id=>document.getElementById(id);
+const steps=[
+['항목 점수와 가중치','B열의 점수에 C열의 가중치를 곱해 D열을 채웁니다.','첫 행 계산','KRAS 한 후보의 다섯 항목을 검산합니다.'],
+['유전 근거','첫 행은 소수점 아래 넷째 자리까지 반올림합니다.','나머지 행 계산','계산 코드와 같은 순서로 각 항목을 반올림한 뒤 더합니다.'],
+['안전성 항목','수집 기록은 0건입니다. 정책 v1은 이때 항목 점수에 기본값 0.5를 적용합니다.','합계 계산','평가 자료가 없어 적용한 기본값입니다.'],
+['두 후보의 점수 차이','안전성 항목에서 더한 값과 두 후보의 총점 차이를 비교합니다.','0점으로 가정','EGFR과 KRAS 모두 실습 정책 v1의 점수로 비교합니다.'],
+['입력 오류 예시','KRAS의 B4에 기록 건수인 0을 잘못 넣은 경우입니다. EGFR은 그대로 둡니다.','정책값 복원','검산표에서만 바꾼 가정입니다. 실제 정책과 DB는 유지됩니다.'],
+['정책값 복원 완료','B4를 0.5로 되돌렸습니다. 다섯 항목의 가중 점수와 합계를 도구 출력과 대조합니다.','검산 완료','터미널에서 score_target의 KRAS 항목과 비교합니다.']
+];let i=0;
+const fmt=n=>n.toFixed(4),line=(t,v)=>'<div class="row"><span>'+t+'</span><b>'+v+'</b></div>';
+function draw(){
+ const altered=i===4,values=rows.map(([a,b,c],k)=>[a,altered&&k===2?0:b,c]);
+ const w=values.map(([a,b,c])=>Math.round((b*c+Number.EPSILON)*10000)),total=w.reduce((a,b)=>a+b,0)/10000;
+ el('rows').innerHTML=values.map(([a,b,c],k)=>'<tr class="'+((i===1&&k===0||i>=2&&k===2)?'hot':'')+'"><td>'+(k+2)+'</td><td>'+a+'</td><td>'+fmt(b)+'</td><td>'+c.toFixed(2)+'</td><td>'+(i>=2||i===1&&k===0?fmt(w[k]/10000):'—')+'</td></tr>').join('');
+ el('sum').innerHTML='<tr><td>7</td><td>합계</td><td></td><td>'+values.reduce((s,r)=>s+r[2],0).toFixed(2)+'</td><td>'+(i>=3?fmt(total):'—')+'</td></tr>';
+ el('mode').textContent=altered?'가정  ·  KRAS 기록 건수를 점수로 입력':'실습 정책 v1  ·  26.09';
+ el('step').textContent=(i+1)+' / 6';el('dots').innerHTML=steps.map((_,j)=>'<i class="'+(j<=i?'on':'')+'"></i>').join('');
+ const [t,p,act,note]=steps[i];el('title').textContent=t;el('intro').textContent=p;el('note').textContent=note;
+ el('detail').innerHTML=i===0?line('입력','B열 × C열')+line('결과','D열'):i===1?'<code>=ROUND(B2*C2,4)</code>'+line('D2',(values[0][1]*values[0][2]).toFixed(5)+' → '+fmt(w[0]/10000)):i===2?'<code>=ROUND(B4*C4,4)</code>'+line('D4','0.5 × 0.15 = '+fmt(w[2]/10000)):(i===3?'<code>=SUM(D2:D6)</code>':'')+line('KRAS',fmt(total))+line('EGFR',fmt(egfr))+line(total>egfr?'KRAS가 높은 폭':'KRAS가 낮은 폭',fmt(Math.abs(total-egfr)));
+ el('back').disabled=i===0;el('next').textContent=act;el('next').disabled=i===5;
+}
+el('reset').onclick=()=>{i=0;draw()};el('back').onclick=()=>{i=Math.max(0,i-1);draw()};el('next').onclick=()=>{i=Math.min(5,i+1);draw()};draw();
+</script></main></body></html>
