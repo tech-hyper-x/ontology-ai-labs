@@ -1,4 +1,4 @@
-"""325~334장 공개 실습. Python 표준 라이브러리로 발췌본과 계보표를 대조합니다."""
+"""334~343장 공개 실습. Python 표준 라이브러리로 발췌본과 계보표를 대조합니다."""
 import csv
 import json
 from pathlib import Path
