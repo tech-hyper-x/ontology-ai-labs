@@ -1,4 +1,4 @@
-# 313장 · 첫 검사
+# 322장 · 첫 검사
 
 [검사 코드](../../../examples/part03/reference/labs/bio-target-agent/scripts/check_exercise.py)에서 `check_report_review`를 찾습니다. 79~100행에서 순위표로 참조를 만들고 초안을 읽은 뒤 앱의 `review`를 호출합니다. 강의용 프로젝트의 `bio-target-agent` 폴더에서 실행합니다.
 

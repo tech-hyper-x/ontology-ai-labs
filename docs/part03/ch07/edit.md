@@ -1,4 +1,4 @@
-# 314장 · 사본의 세 곳 고치기
+# 323장 · 사본의 세 곳 고치기
 
 이미 작업한 `work.yaml`이 있다면 별도 이름으로 보관합니다. `-n`은 기존 파일을 덮어쓰지 않습니다.
 
@@ -11,6 +11,12 @@ cp -n data/exercises/report_review/start.yaml data/exercises/report_review/work.
 
 
 
+내용이 같은지 다음 명령으로 확인합니다. 출력이 없으면 두 파일이 같습니다. 차이가 있으면 이전 작업을 보관하고 새 사본으로 진행합니다.
+
+```bash
+cmp data/exercises/report_review/start.yaml data/exercises/report_review/work.yaml
+```
+
 ### 2. 작업본 열기 · VS Code에서 ⌘P 또는 Ctrl+P로 열기
 
 ```text
@@ -19,6 +25,20 @@ data/exercises/report_review/work.yaml:5
 
 파일 탭의 이름이 `work.yaml`이고 5행에 EGFR, 9행에 빈 목록이 있는지 확인합니다. 파일 전체를 한꺼번에 바꾸지 않습니다.
 
+
+### 수정할 때마다 같은 명령으로 확인하기
+
+다음 세 곳은 한 줄씩 고칩니다. 매번 저장한 뒤 터미널에서 같은 명령을 실행합니다. 첫 줄의 파일명이 `work.yaml`인지 확인합니다.
+
+```bash
+uv run python scripts/check_exercise.py report_review
+```
+
+| 저장한 위치 | 달라진 결과 | 다음에 볼 곳 |
+|---|---|---|
+| 5행 이름 | 결론 경고 3줄이 사라지고 확인 1건 | R2와 R3는 그대로 남음 |
+| 8행 점수 | R2가 verified로 바뀌고 확인 2건 | R3의 missing_reference |
+| 9행 참조 | 확인 3건, PASS | 참조한 자료에 설명의 근거가 있는지 검토 |
 
 ### 3. 5행의 이름 · 선택한 부분만 교체
 
