@@ -1,6 +1,6 @@
 # Ch8 평가 자료
 
-[317~324장 실습 가이드](../../../docs/part03/ch08/README.md)를 따라갑니다. [채점표 시작본](search-start.csv)과 [완성본](search-completed.csv), [검토 시작본](review-start.csv)과 [검토 예시](review-completed.csv)를 짝으로 제공합니다.
+[326~333장 실습 가이드](../../../docs/part03/ch08/README.md)를 따라갑니다. [채점표 시작본](search-start.csv)과 [완성본](search-completed.csv), [검토 시작본](review-start.csv)과 [검토 예시](review-completed.csv)를 짝으로 제공합니다.
 
 ## 공개 자료로 숫자 확인
 

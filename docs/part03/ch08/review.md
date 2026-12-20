@@ -1,4 +1,4 @@
-# 323장 · 문장과 원문이 어긋나는 경우
+# 332장 · 문장과 원문이 어긋나는 경우
 
 [주장 원본](../../../examples/part03/reference/labs/bio-target-agent/data/golden/claims.yaml)에서 CLM-006에 포함된 ‘보고되지 않았다’는 표현을 봅니다. [조회문](../../../examples/part03/ch08/paper.cypher)은 주장 → 근거 → 논문을 따라가고 `right`로 초록 끝부분을 가져옵니다.
 
@@ -30,14 +30,17 @@ data/golden/semantic_review.csv:8
 uv run python scripts/check_exercise.py semantic --start
 ```
 
-연습 파일은 비어 있어 FAIL이 정상입니다. 판정, 원문 구간, 이유, 작성자와 작성일이 빠진 것을 확인합니다. 이전 작업이 있으면 다른 이름으로 보관한 뒤 아래 명령을 실행합니다. 이미 존재하는 파일은 덮어쓰지 않습니다.
+연습 파일은 비어 있어 FAIL이 정상입니다. 판정, 원문 구간, 이유, 작성자와 작성일이 빠진 것을 확인합니다. 검사기 맨 아래의 일반 복사 명령은 실행하지 않습니다. VS Code 탐색기에서 `data/exercises/semantic_clm006/work.csv`가 있으면 먼저 이름을 바꿔 보관합니다. 예를 들어 `work-before-ch8.csv`를 쓰고, 같은 이름이 있으면 새 이름을 정합니다.
 
 
 ### 4. 작업본 복사 · 터미널
 
 ```bash
 cp -n data/exercises/semantic_clm006/start.csv data/exercises/semantic_clm006/work.csv
+cmp data/exercises/semantic_clm006/start.csv data/exercises/semantic_clm006/work.csv
 ```
+
+`cp -n`은 기존 파일을 덮어쓰지 않습니다. `cmp`의 출력이 없으면 사본과 시작본이 같습니다. 차이가 표시되면 작업본을 보관한 뒤 이 단계를 반복합니다.
 
 
 
@@ -47,7 +50,7 @@ cp -n data/exercises/semantic_clm006/start.csv data/exercises/semantic_clm006/wo
 data/exercises/semantic_clm006/work.csv:2
 ```
 
-[시작표](../../../examples/part03/ch08/review-start.csv)의 머리글은 그대로 두고 두 번째 줄만 선택합니다. [Ch5 사본](../../../examples/part03/ch05/review-completed.csv)의 작성 예시와 같은 행을 넣습니다.
+[시작표](../../../examples/part03/ch08/review-start.csv)의 머리글은 그대로 두고 두 번째 줄만 선택합니다. 둘째 줄 앞의 CLM-006과 미검토 표시 `not_reviewed`를 확인한 뒤 아래 예시로 교체합니다.
 
 
 ### 6. 두 번째 줄 전체 교체 · 두 번째 행만 교체
@@ -72,7 +75,7 @@ uv run python scripts/check_exercise.py semantic
 PASS
 ```
 
-[검사 함수](../../../examples/part03/reference/labs/bio-target-agent/scripts/check_exercise.py)의 `check_semantic`은 허용된 판정값과 필수 칸을 확인합니다. 문장과 구절이 맞는지는 사람이 읽어야 합니다.
+[검사 함수](../../../examples/part03/reference/labs/bio-target-agent/scripts/check_exercise.py#L103-L114)의 `check_semantic`에서 109행은 허용된 판정값을, 111~113행은 원문 구절·이유·작성자·날짜를 확인합니다. 문장과 구절이 맞는지는 사람이 읽어야 합니다.
 
 | 문제 | 조치와 재확인 |
 |---|---|
